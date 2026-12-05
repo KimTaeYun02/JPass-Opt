@@ -1,3 +1,4 @@
+import re
 from datetime import datetime
 from pathlib import Path
 from typing import TypedDict
@@ -166,12 +167,29 @@ async def extract_line(element: Locator) -> str | None:
 async def extract_course(section: Locator) -> RouteCandidate:
     """경로 하나의 소요시간, 운임, 역과 이동 노선을 추출한다."""
     await section.wait_for(state="visible")
-    time_text = await section.locator(
+    time_element = section.locator(
         '[data-testid="course-detail-header-total-time"]'
-    ).first.inner_text()
-    fee_text = await section.locator(
+    ).first
+    if await time_element.count():
+        time_text = await time_element.inner_text()
+    else:
+        # 현재 화면은 전체 소요시간에 test ID 없이 괄호 안에 내역을 표시한다.
+        match = re.search(
+            r"[（(]\s*(\d+\s*時間(?:\s*\d+\s*分)?|\d+\s*分)\s*[：:）)]",
+            await section.inner_text(),
+        )
+        if match is None:
+            raise ProviderResponseError(
+                "외부 경로 정보에서 전체 소요 시간을 찾을 수 없습니다."
+            )
+        time_text = match.group(1)
+    fee_element = section.locator(
         '[data-testid="course-detail-header-one-way-price"]'
-    ).first.inner_text()
+    ).first
+    fee_text = await fee_element.inner_text()
+    if parse_fee(fee_text) is None:
+        # test ID가 '片道:' 라벨에만 붙는 화면에서는 같은 행의 요금을 읽는다.
+        fee_text = await fee_element.locator("..").inner_text()
     elements = section.locator('[data-testid="course-detail-body"]').locator(
         '[data-testid="course-detail-point"], [data-testid="course-detail-line"]'
     )
