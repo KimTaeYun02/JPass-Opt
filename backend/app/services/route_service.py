@@ -128,7 +128,7 @@ async def collect_quotes(
 def find_route_stations(
     stations: dict[str, Station], plan: Plan
 ) -> dict[tuple[str, str], Station]:
-    """4. 선택 경로의 역 좌표를 준비한다. 관광지 근처 역은 재사용한다."""
+    """4. HeartRails의 역 이름·좌표를 준비한다. 관광지 근처 역은 재사용한다."""
     known_stations = {station.name: station for station in stations.values()}
     route_stations: dict[tuple[str, str], Station] = {}
     for quote in plan["legs"]:
@@ -155,7 +155,7 @@ def find_route_stations(
                     )
                 raw = results[0]
                 route_stations[key] = Station(
-                    name=name,
+                    name=raw["name"],
                     location=Location(lat=raw["latitude"], lng=raw["longitude"]),
                     prefecture=raw.get("prefecture"),
                 )
@@ -258,7 +258,7 @@ async def optimize_route(request: RouteRequest) -> RouteResponse:
             plan = {"order": list(stations), "legs": [], "time": 0, "fee": 0}
         else:
             plan = optimize_visit_orders(list(stations), quotes, limit=1)[0]
-        # 4. 선택한 경로의 역과 환승역 좌표를 조회한다.
+        # 4. 선택한 경로의 역과 환승역 이름·좌표를 HeartRails로 보완한다.
         route_stations = await asyncio.to_thread(find_route_stations, stations, plan)
         # 5. 외부 조회 없이 준비된 데이터로 응답을 조립한다.
         days.append(
