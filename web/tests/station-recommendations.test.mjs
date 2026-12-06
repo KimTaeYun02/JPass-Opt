@@ -70,18 +70,32 @@ test('pre-optimization fan-out sends coordinates, query and tastes, merges IDs w
   assert.equal(result.places[0].distanceMeters, 250);
 });
 
-test('no anchors or no tastes skip nearby; an empty day requires a location or query', async () => {
-  for (const withAnchors of [false, true]) {
-    const { client, calls } = httpClient();
-    const draft = withAnchors ? draftWithPlaces() : emptyDraft();
-    draft.tags = [];
-    await client.initial(draft, 0, 'Kyoto gardens');
-    assert.deepEqual(calls.map((c) => c.url), ['/api/places/search']);
-    assert.equal('locationBias' in calls[0].body, withAnchors);
-  }
+test('empty days use a location query without sending a nearby request', async () => {
   const { client, calls } = httpClient();
+  await client.initial(emptyDraft(), 0, 'Kyoto gardens');
+  assert.deepEqual(calls.map((c) => c.url), ['/api/places/search']);
+  assert.equal('locationBias' in calls[0].body, false);
   await assert.rejects(client.initial(emptyDraft(), 0, ''), /지역/);
-  assert.equal(calls.length, 0);
+  assert.equal(calls.length, 1);
+});
+
+test('saved places still produce nearby candidates when text search needs clarification and tastes are unset', async () => {
+  const calls = [];
+  const client = createTravelApi('/api', async (url, init) => {
+    const body = JSON.parse(init.body);
+    calls.push({ url, body });
+    if (url.endsWith('/stations/resolve')) return json(stationResponse(body));
+    if (url.endsWith('/nearby/recommend')) return json(nearResponse(apiPlaces.slice(2)));
+    return json({ textQueries: null, results: [] });
+  });
+  const draft = draftWithPlaces();
+  draft.tags = [];
+  const result = await client.initial(draft, 0, '');
+  const nearby = calls.find((call) => call.url.endsWith('/nearby/recommend'));
+  assert.deepEqual(nearby.body.travelTypes, ['culture', 'nature']);
+  assert.deepEqual(draft.tags, []);
+  assert.equal(result.places[0].id, apiPlaces[2].id);
+  assert.equal(result.clarification, null);
 });
 
 test('partial search/provider failures keep successful candidates and both failures reject', async () => {

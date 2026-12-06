@@ -337,15 +337,15 @@ export function createTravelApi(base?: string, fetcher: typeof fetch = fetch) {
       const tastes = draft.tags.map((tag) => TAGS.find(([id]) => id === tag)![1]).join(', ');
       const textQuery = [baseQuery, tastes ? `여행 취향: ${tastes}` : '', draft.request.trim()].filter(Boolean).join('. ');
       const warnings: string[] = [];
-      const canNearby = anchors.length > 0 && draft.tags.length > 0;
+      const travelTypes: NearbyRequest['travelTypes'] = draft.tags.length ? [...draft.tags] : ['culture', 'nature'];
       const nearby = async (): Promise<DemoPlace[]> => {
         const resolved = await resolveStations(draft, day, signal);
         warnings.push(...resolved.warnings);
         if (!resolved.stations.length) return [];
-        const body: NearbyRequest = { stations: resolved.stations, travelTypes: [...draft.tags], userRequest: [query.trim(), draft.request.trim()].filter(Boolean).join('. '), placeCount: 3, radius: 1000 };
+        const body: NearbyRequest = { stations: resolved.stations, travelTypes, userRequest: [query.trim(), draft.request.trim()].filter(Boolean).join('. '), placeCount: 3, radius: 1000 };
         return normalizeNearby(await post('/nearby/recommend', body, 120000, signal));
       };
-      const outcomes = await Promise.allSettled([search(textQuery, searchBiasForPlaces(anchors), signal), ...(canNearby ? [nearby()] : [])]);
+      const outcomes = await Promise.allSettled([search(textQuery, searchBiasForPlaces(anchors), signal), ...(anchors.length ? [nearby()] : [])]);
       const textResult = outcomes[0]!;
       const nearResult = outcomes[1];
       if (textResult.status === 'rejected') warnings.push(`장소 검색 실패: ${(textResult.reason as Error).message}`);
@@ -358,9 +358,9 @@ export function createTravelApi(base?: string, fetcher: typeof fetch = fetch) {
           nearPlaces.map((place) => ({ ...place, sources: ['nearby'] })),
           (text?.places ?? []).map((place) => ({ ...place, sources: ['text_search'] })),
         ]),
-        clarification: text?.clarification ?? null,
+        clarification: nearPlaces.length ? null : text?.clarification ?? null,
         warnings,
-        notice: !anchors.length ? '이날 선택한 장소가 없어 지역·검색어로 조회했어요. 장소를 선택한 뒤 다시 추천받으면 기준역 주변도 찾아요.' : !draft.tags.length ? '취향 태그를 선택하면 기준역 주변 추천도 함께 조회해요.' : undefined,
+        notice: !draft.tags.length && nearPlaces.length ? '취향을 지정하지 않아 기준역 주변의 문화·자연 장소를 찾았어요.' : undefined,
       };
     },
   };

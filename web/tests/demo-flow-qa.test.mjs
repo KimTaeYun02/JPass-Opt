@@ -31,7 +31,9 @@ test('clicking the active day preserves fetched candidates and pending request',
   const waiting = deferred();
   const { h, calls } = setup({ async search(query) { calls.push(['search', query]); return waiting.promise; } });
   h.click('continue'); h.click('load-initial'); h.click('day', { day: '0' });
+  assert.match(h.markup(), /loading-card/);
   waiting.resolve({ places: apiPlaces, clarification: null }); await h.settle();
+  assert.doesNotMatch(h.markup(), /loading-card/);
   assert.deepEqual(h.state().initialPool, apiPlaces.map((place) => place.id));
   h.click('day', { day: '0' });
   assert.equal(h.state().initialPool.length, 3);
@@ -42,7 +44,8 @@ test('navigation during calculation cannot be overwritten by a late result', asy
   const waiting = deferred();
   const { h } = setup({ optimize: () => waiting.promise });
   await prepare(h); const snapshot = h.state().draft;
-  h.click('calculate'); h.click('view', { view: 'input' });
+  h.click('calculate'); assert.match(h.markup(), /loading-card/);
+  h.click('view', { view: 'input' }); assert.doesNotMatch(h.markup(), /loading-card/);
   waiting.resolve(parseRouteResponse(routeResponse(snapshot), snapshot)); await h.settle();
   assert.equal(h.state().view, 'input');
   assert.equal(h.state().result, undefined);
@@ -55,6 +58,44 @@ test('leaving and returning to the same step still rejects the abandoned calcula
   h.click('calculate'); h.click('view', { view: 'input' }); h.click('view', { view: 'choose' });
   waiting.resolve(parseRouteResponse(routeResponse(snapshot), snapshot)); await h.settle();
   assert.equal(h.state().view, 'choose'); assert.equal(h.state().result, undefined);
+});
+
+test('refresh bypasses the recommendation cache and recalculates the result; previous keeps the draft', async () => {
+  const { h, calls } = setup();
+  await prepare(h);
+  const draft = h.state().draft;
+  h.input('choice-query', 'Kyoto gardens');
+  h.click('load-initial'); await h.settle();
+  h.click('load-initial'); await h.settle();
+  assert.equal(calls.filter(([kind, query]) => kind === 'search' && query === 'Kyoto gardens').length, 1);
+  h.click('refresh'); await h.settle();
+  assert.equal(calls.filter(([kind, query]) => kind === 'search' && query === 'Kyoto gardens').length, 2);
+  assert.equal(h.state().view, 'choose');
+  h.click('calculate'); await h.settle();
+  h.click('refresh'); await h.settle();
+  assert.equal(calls.filter(([kind]) => kind === 'optimize').length, 2);
+  assert.equal(h.state().view, 'result');
+  h.click('previous');
+  assert.equal(h.state().view, 'choose');
+  h.click('previous');
+  assert.equal(h.state().view, 'input');
+  assert.doesNotMatch(h.markup(), /data-action="previous"/);
+  assert.deepEqual(h.state().draft.days[0].placeIds, draft.days[0].placeIds);
+});
+
+test('input refresh accepts a saved draft without overwriting storage or discarding unconfirmed changes', () => {
+  const storage = new Map();
+  const h = harness({ storage, confirmImport: () => false });
+  h.change('day-count', '3');
+  const other = harness({ storage });
+  other.change('day-count', '4');
+  h.click('refresh');
+  assert.equal(h.state().draft.dayCount, 4);
+  other.change('day-count', '5');
+  h.change('day-count', '6');
+  h.click('refresh');
+  assert.equal(h.state().draft.dayCount, 6);
+  assert.equal(harness({ storage }).state().draft.dayCount, 5);
 });
 
 test('late calculation failure stays on its originating screen', async () => {

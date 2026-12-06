@@ -28,7 +28,7 @@ async function fill(h) {
   h.click('continue');
 }
 
-test('walking option updates revisions, renders actual paths and invalidates stale results', async () => {
+test('walking option draws straight dotted segments and invalidates stale results', async () => {
   const { h, calls } = clientHarness({ async optimize(draft) {
     calls.push(['optimize', draft]);
     return parseRouteResponse(accessRouteResponse(draft), draft);
@@ -42,7 +42,13 @@ test('walking option updates revisions, renders actual paths and invalidates sta
   assert.equal(calls.at(-1)[1].includeAccessWalking, true);
   assert.equal(h.state().view, 'result');
   assert.deepEqual(h.state().map.routeSegments.map((s) => s.mode), ['walking', 'transit', 'walking']);
-  assert.equal(h.state().map.routeSegments[0].path.length, 3);
+  const walking = h.state().result.days[0].legs[0].segments[0];
+  assert.equal(walking.path.length, 3);
+  assert.deepEqual(h.state().map.routeSegments[0], { mode: 'walking', from: walking.fromPoint.location, to: walking.toPoint.location });
+  const dashedLines = [...h.markup().matchAll(/<polyline points="([^"]+)"[^>]+stroke-dasharray="4 10"/g)];
+  assert.equal(dashedLines.length, 2);
+  assert.ok(dashedLines.every(([, points]) => points.split(' ').length === 2));
+  assert.match(h.markup(), /도보 참고선/);
   assert.match(h.markup(), /도보 포함 이동/);
   assert.doesNotMatch(h.markup(), /장소↔역 이동 정보 미제공/);
   assert.match(h.markup(), /관광지↔역 도보 포함 · 체류시간 미포함/);
@@ -84,7 +90,7 @@ test('live map and SVG preserve step boundaries, explicit walking and truthful m
   assert.equal((h.markup().match(/<polyline /g) ?? []).length, 3);
   assert.match(h.markup(), /stroke="#258258" stroke-width="4" stroke-dasharray="4 10"/);
   assert.match(h.markup(), /legend-walking/);
-  assert.match(h.markup(), /역 좌표 간 참고선이며 실제 도로·선로 모양이 아닙니다/);
+  assert.match(h.markup(), /각 구간의 출발점과 도착점을 직선으로 이은 참고선입니다/);
   h.click('view', { view: 'input' });
   assert.equal(h.state().map.showRoute, false);
   assert.doesNotMatch(h.markup(), /<polyline |legend-walking/);

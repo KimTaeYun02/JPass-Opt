@@ -19,14 +19,15 @@ function day(overrides = {}) {
     ] }], ...overrides };
 }
 
-test('ordered station steps are visible, walking is explicit, modes and transfers are not guessed', () => {
+test('route summary shows time and fare, with ordered station steps inside collapsed details', () => {
   const output = renderRouteDay(day(), options);
   assert.ok(output.indexOf('地下鉄の名前') < output.indexOf('도보</strong>'));
   assert.ok(output.indexOf('도보</strong>') < output.indexOf('バスの名前'));
   assert.equal((output.match(/class="route-step"/g) ?? []).length, 3);
   assert.equal((output.match(/class="route-mode walking"/g) ?? []).length, 1);
   assert.equal((output.match(/class="route-mode"/g) ?? []).length, 2);
-  assert.doesNotMatch(output, /<details|환승 \d|지하철<|버스</);
+  assert.match(output, /<details class="route-transit"[^>]*>\s*<summary class="leg-head">/);
+  assert.doesNotMatch(output, /<details[^>]*\sopen\b|환승 \d|지하철<|버스</);
   assert.match(output, /관광지↔역 이동과 관광지 체류 시간은 포함되지 않아요/);
   assert.equal((output.match(/장소↔역 이동 정보 미제공/g) ?? []).length, 2);
   assert.match(output, /이동 기준 시각 \+1일 00:13/);
@@ -98,13 +99,15 @@ test('single-place and example results stay explicit about missing journeys and 
   assert.doesNotMatch(example, /23:50|00:13|이동 기준 시각/);
 });
 
-test('all supplied labels and focus identifiers are escaped and step lists stay visible for long routes', () => {
+test('long route details retain every step and escape supplied labels', () => {
   const unsafe = '<img src=x onerror=alert(1)> & "';
   const base = day();
   base.stations.a.name = unsafe;
   base.legs[0].route = Array.from({ length: 5 }, () => ({ fromStation: station(unsafe), toStation: station(unsafe), line: unsafe }));
-  const output = renderRouteDay(base, { ...options, selected: 'a', place: (id) => ({ ...places[id], name: unsafe }) });
-  assert.doesNotMatch(output, /<img|<details/);
+  const openLegs = new Set([JSON.stringify([0, 'a', 'b'])]);
+  const output = renderRouteDay(base, { ...options, openLegs, selected: 'a', place: (id) => ({ ...places[id], name: unsafe }) });
+  assert.doesNotMatch(output, /<img/);
+  assert.match(output, /<details class="route-transit"[^>]*\sopen>/);
   assert.match(output, /&lt;img/);
   assert.match(output, /&amp; &quot;/);
   assert.match(output, /class="route-stop selected" data-action="focus" data-id="a"/);

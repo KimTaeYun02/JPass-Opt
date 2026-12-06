@@ -53,6 +53,7 @@ let resultStartDate = '';
 const liveResult = (): boolean => result?.dataSource === 'live';
 let selected: string | undefined;
 let running = false;
+let calculationNavigation: number | undefined;
 let latestRequest = 0;
 let navigationRevision = 0;
 let mapController: ReturnType<typeof createGoogleDemoMap> | undefined;
@@ -129,7 +130,7 @@ function exportDraft(): void {
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 0);
 }
-function replaceDraft(next: Draft, places: DemoPlace[]): void {
+function replaceDraft(next: Draft, places: DemoPlace[], savedText?: string): void {
   if (dialog.open) dialog.close();
   navigationRevision++;
   invalidateRecommendations();
@@ -141,16 +142,40 @@ function replaceDraft(next: Draft, places: DemoPlace[]): void {
   nearbyKind = 'nearby';
   nearbyQuery = '';
   selected = undefined;
-  activeDay = 0;
+  activeDay = savedText === undefined ? 0 : Math.min(activeDay, next.dayCount - 1);
   result = undefined;
   resultStartDate = '';
   operationError = '';
   view = 'input';
   registerPlaces(places);
   draft = next;
-  saveDraft(true);
+  if (savedText === undefined) saveDraft(true);
+  else {
+    storedDraftText = savedText;
+    storedDraftUnreadable = false;
+    setDraftSaveMessage('이 브라우저에서 저장한 초안을 불러왔어요.');
+  }
   render();
   app.querySelector('.panel-content')?.scrollTo(0, 0);
+}
+function refreshInput(): void {
+  let text: string | null;
+  try { text = window.localStorage.getItem(draftStorageKey); }
+  catch { notify('이 브라우저의 저장 공간을 읽을 수 없어요.'); return; }
+  if (text === null) { notify('이 브라우저에 저장된 초안이 없어요.'); return; }
+  const current = writeDraftFile(draft, draftMode);
+  if (text === current) {
+    storedDraftText = text;
+    storedDraftUnreadable = false;
+    setDraftSaveMessage('이 브라우저에 저장했어요.');
+    notify('저장된 초안이 최신이에요.');
+    return;
+  }
+  const saved = readDraftFile(text, draftMode);
+  if (draft !== freshDraft && current !== storedDraftText && !window.confirm('저장되지 않은 변경사항이 있어요. 저장된 초안을 다시 불러올까요?')) return;
+  latestImport++;
+  replaceDraft(saved.draft, saved.places, text);
+  notify('저장된 초안을 다시 불러왔어요.');
 }
 function startNewDraft(): void {
   if (!canResetDraft()) return;
@@ -178,26 +203,30 @@ function dayButtons(): string {
   const start = view === 'result' && result ? resultStartDate : draft.startDate;
   return Array.from({ length: draft.dayCount }, (_, day) => `<button type="button" data-action="day" data-day="${day}" aria-pressed="${day === activeDay}" class="day-tab ${day === activeDay ? 'active' : ''}"><strong>${day + 1}일차</strong><span>${dateAt(start, day)}</span></button>`).join('');
 }
+function loadingCards(message: string): string {
+  return `<div class="loading-cards"><p role="status">${message}</p><div aria-hidden="true">${'<div class="loading-card"><span></span><span></span></div>'.repeat(3)}</div></div>`;
+}
 function inputPanel(): string {
   const day = draft.days[activeDay]!;
   const hiddenCount = draft.days.slice(draft.dayCount).reduce((sum, item) => sum + item.placeIds.length, 0);
-  return `<div class="section-label"><span>1 · 여행 기본</span><span>일본 현지 시각 기준</span></div>
-    <div class="trip-fields"><label>여행 시작일<input type="date" id="start-date" value="${html(draft.startDate)}" /></label><label>여행 일수<select id="day-count" aria-label="여행 일수">${Array.from({ length: 7 }, (_, i) => `<option value="${i + 1}" ${draft.dayCount === i + 1 ? 'selected' : ''}>${i + 1}일</option>`).join('')}</select></label></div>
+  const optionsOpen = app.querySelector<HTMLDetailsElement>('#input-options')?.open;
+  return `<div class="trip-fields"><label>여행 시작일<input type="date" id="start-date" value="${html(draft.startDate)}" /></label><label>여행 일수<select id="day-count" aria-label="여행 일수">${Array.from({ length: 7 }, (_, i) => `<option value="${i + 1}" ${draft.dayCount === i + 1 ? 'selected' : ''}>${i + 1}일</option>`).join('')}</select></label></div>
     ${hiddenCount ? `<p class="preserved">기간 밖 장소 ${hiddenCount}곳을 보관했어요. 여행 일수를 늘리면 복구돼요.</p>` : ''}
     <div class="section-rule"></div><div class="day-tabs" aria-label="방문 일차">${dayButtons()}</div>
-    <div class="places-heading"><h2>2 · 이날 들를 곳 <span>${day.placeIds.length}/8</span></h2><label class="start-time">출발 <input id="start-time" type="time" aria-label="${activeDay + 1}일차 출발 시각" value="${day.startTime}" /></label></div>
+    <div class="places-heading"><h2>이날 들를 곳 <span>${day.placeIds.length}/8</span></h2></div>
     <ol class="place-list">${day.placeIds.map((id, index) => {
       const place = placeById(id);
       return `<li class="place-row ${selected === id ? 'selected' : ''}"><button type="button" class="place-focus" data-action="focus" data-id="${id}"><span class="place-number">${index + 1}</span><span><strong>${html(place.name)}</strong><small>${html(place.area)} · ${html(place.station)}</small></span></button><button type="button" class="remove-button" data-action="remove" data-id="${id}" aria-label="${html(place.name)} 삭제">×</button></li>`;
     }).join('')}</ol>
     ${!day.placeIds.length ? '<p class="empty-state">아직 비어 있는 하루예요.<br />가고 싶은 장소부터 하나 골라보세요.</p>' : ''}
     <button type="button" class="add-place" data-action="search" ${day.placeIds.length >= 8 ? 'disabled' : ''}><span aria-hidden="true">＋</span> 장소 추가하기</button>
-    <p class="helper">방문 순서는 결과에서 확인할 수 있어요.</p>
+    <details class="planner-options" id="input-options" ${optionsOpen ? 'open' : ''}><summary>출발 시각·취향${apiMode ? '·도보 옵션' : ''}</summary><div class="planner-options-body">
+    <label class="start-time">이날 출발 시각 (일본 현지) <input id="start-time" type="time" aria-label="${activeDay + 1}일차 출발 시각" value="${day.startTime}" /></label>
     ${apiMode ? `<label class="walking-toggle"><input id="include-walking" type="checkbox" ${draft.includeAccessWalking ? 'checked' : ''} /> 도보까지 포함해서 계산</label><p class="helper">관광지↔역 도보와 가까운 관광지 사이 직접 도보를 비교해요.</p>` : ''}
     ${apiMode ? `<label class="request-label" for="initial-query">이날 추천받을 지역·검색어 <span>선택</span></label><input id="initial-query" value="${html(initialQuery())}" placeholder="예: 교토의 조용한 정원과 카페" /><p class="helper">선택한 장소가 있으면 그 주변을 우선해 찾아요. 장소가 없는 날은 지역이나 검색어를 입력해 주세요.</p>` : ''}
-    <div class="section-rule"></div><div class="taste-heading"><h2>3 · 여행 취향</h2><span>여러 개 선택</span></div>
+    <div class="taste-heading"><h2>여행 취향</h2><span>여러 개 선택</span></div>
     <div class="tag-list">${TAGS.map(([tag, label]) => `<button type="button" class="tag ${draft.tags.includes(tag) ? 'active' : ''}" data-action="tag" data-tag="${tag}" aria-pressed="${draft.tags.includes(tag)}">${draft.tags.includes(tag) ? '<span aria-hidden="true">✓</span> ' : ''}${label}</button>`).join('')}</div>
-    <label class="request-label" for="extra-request">더 바라는 점 <span>선택</span></label><textarea id="extra-request" rows="2" placeholder="예: 사람이 적은 조용한 곳이 좋아요">${html(draft.request)}</textarea><p class="helper">${apiMode ? '추천 받기를 누르면 이 요청도 함께 전달해요.' : '추가 요청 문장은 실제 추천 연결 시 반영돼요.'}</p>`;
+    <label class="request-label" for="extra-request">더 바라는 점 <span>선택</span></label><textarea id="extra-request" rows="2" placeholder="예: 사람이 적은 조용한 곳이 좋아요">${html(draft.request)}</textarea></div></details>`;
 }
 function ownedPicks(): Set<string> {
   return new Set(draft.days[activeDay]!.placeIds.filter((id) => initialAddedIds.get(activeDay)?.has(id)));
@@ -217,26 +246,28 @@ function choosePanel(): string {
   const ids = draft.days[activeDay]!.placeIds;
   const owned = ownedPicks();
   const base = ids.filter((id) => !owned.has(id));
-  return `<div class="choice-intro"><span class="choice-example">${apiMode ? '관광지 추천' : '예시 추천'}</span><p>취향에 맞는 곳을 더 골라보세요.<br />선택한 장소를 포함해 다음 단계에서 동선을 만들어요.</p><button type="button" data-action="view" data-view="input">입력한 조건 수정</button></div>
-    ${apiMode ? `<div class="api-query"><label for="choice-query">${activeDay + 1}일차 추천 지역·검색어</label><input id="choice-query" value="${html(initialQuery())}" placeholder="예: 교토에서 조용히 산책할 곳" /><button type="button" data-action="load-initial" ${loading.initial ? 'disabled' : ''}>${loading.initial ? '추천을 찾고 있어요…' : '주변 장소와 취향으로 추천 받기'}</button><p role="status">${html(messages.initial)}</p></div>` : ''}
-    <div class="condition-chips choice-tastes">${draft.tags.length ? draft.tags.map((tag) => `<span>${tagLabel(tag)}</span>`).join('') : '<span>모든 취향 둘러보기</span>'}</div>
-    <div class="day-tabs" aria-label="추천 장소를 넣을 일차">${dayButtons()}</div>
-    <section class="choice-summary" aria-label="현재 일차의 선택 현황"><h2>${activeDay + 1}일차 <span>총 ${ids.length}/8곳</span></h2>
+  const queryField = `<label for="choice-query">추천받을 지역이나 장소</label><input id="choice-query" value="${html(initialQuery())}" placeholder="예: 교토에서 조용히 산책할 곳" />`;
+  const queryOpen = app.querySelector<HTMLDetailsElement>('#choice-search-options')?.open ?? !!initialQuery();
+  const placesOpen = app.querySelector<HTMLDetailsElement>('#choice-places')?.open;
+  return `<div class="day-tabs" aria-label="추천 장소를 넣을 일차">${dayButtons()}</div>
+    ${apiMode ? `<div class="api-query">${ids.length ? `<details class="planner-options" id="choice-search-options" ${queryOpen ? 'open' : ''}><summary>검색 조건 추가</summary><div class="planner-options-body">${queryField}</div></details>` : queryField}<button type="button" data-action="load-initial" ${loading.initial ? 'disabled' : ''}>${loading.initial ? '추천을 찾고 있어요…' : '주변 장소와 취향으로 추천 받기'}</button><p role="status">${loading.initial ? '' : html(messages.initial)}</p></div>` : ''}
+    <details class="choice-summary" id="choice-places" ${placesOpen ? 'open' : ''}><summary>선택한 장소 ${ids.length}/8곳</summary>
       <div class="choice-base"><span>앞에서 입력한 장소 · ${base.length}곳</span><p>${base.length ? base.map((id) => html(placeById(id).name)).join(' · ') : '입력한 장소가 없어요. 아래에서 골라주세요.'}</p></div>
       <div class="choice-picked"><span role="status">추천에서 고른 장소 · ${owned.size}곳</span><div class="selected-search-chips">${[...owned].map((id) => `<button type="button" data-action="choose-toggle" data-id="${id}" ${running ? 'disabled' : ''} aria-label="${html(placeById(id).name)} 추천 선택 취소">${html(placeById(id).name)} ×</button>`).join('') || '<p>아래에서 여러 곳을 선택할 수 있어요.</p>'}</div></div>
-    </section>
-    <div class="choice-heading"><h2>추가로 가보고 싶은 곳</h2><span>여러 곳 선택</span></div>
+    </details>
+    ${apiMode ? '' : '<div class="choice-heading"><h2>예시 추천</h2></div>'}
     <div class="choice-candidates">${choiceCards()}</div>
-    <p class="helper">${apiMode ? '선택한 장소의 기준역 주변 추천과 검색어·취향 검색 결과를 함께 보여줘요. 장소 검색은 주변을 우선하며 지역 밖 결과도 포함될 수 있어요.' : '교토 예시 후보입니다. 추가 요청 문장은 실제 추천 연결 시 반영돼요.'}<br />기존 장소만으로도 동선을 만들 수 있어요. 일차마다 최소 1곳이 필요해요.</p>`;
+    <p class="helper">기존 장소만으로 동선을 만들 수 있어요. 일차마다 최소 1곳이 필요해요.</p>`;
 }
 function choiceCards(): string {
+  if (loading.initial) return loadingCards('선택한 장소와 지역을 바탕으로 추천을 찾고 있어요.');
   const ids = draft.days[activeDay]!.placeIds, owned = ownedPicks();
   return choiceCandidates().map((candidate) => {
       const id = candidate.demoPlaceId;
       const checked = owned.has(id);
       const place = placeById(id);
       return `<article class="recommend-card choice-card ${checked ? 'picked' : ''}"><div class="recommend-body"><button type="button" class="recommend-name" data-action="focus" data-id="${id}">${html(candidate.name)} <span aria-hidden="true">↗</span></button><p>${html(place.area)}</p><div class="small-tags">${candidate.searchTags.map((tag) => `<span>${tagLabel(tag)}</span>`).join('')}${(place.sources ?? []).map((source) => `<span>${source === 'nearby' ? '기준역 주변' : '검색어·취향 검색'}</span>`).join('')}</div><button type="button" class="choice-toggle" data-action="choose-toggle" data-id="${id}" aria-pressed="${checked}" ${running || (!checked && ids.length >= 8) ? 'disabled' : ''}><span aria-hidden="true">${checked ? '✓' : '＋'}</span> ${checked ? `${activeDay + 1}일차에 선택됨 · 취소` : `${activeDay + 1}일차에 선택`}</button></div></article>`;
-    }).join('') || `<p class="empty-state">${apiMode ? '추천 받기를 눌러 관광지를 찾아보세요.' : '추가할 예시 후보가 없어요.<br />입력한 조건에서 다른 취향을 골라보세요.'}</p>`;
+    }).join('') || (apiMode ? '' : '<p class="empty-state">추가할 예시 후보가 없어요.</p>');
 }
 function refreshQueryCandidates(): void {
   // Keep the composing input connected; only dependent candidates/status change.
@@ -286,7 +317,9 @@ function pendingPlacesPanel(): string {
   }).join('')}</section>`;
 }
 function routePanel(day: DemoResult['days'][number]): string {
-  return renderRouteDay(day, { live: liveResult(), dayIndex: activeDay, date: resultDate(), selected, place: placeById, legActions: legNearbyPanel });
+  const openLegs = new Set(Array.from(app.querySelectorAll<HTMLDetailsElement>('details[data-route-detail][open]'), (element) => element.dataset.routeDetail!));
+  const basisOpen = app.querySelector<HTMLDetailsElement>('details.route-basis')?.open;
+  return renderRouteDay(day, { live: liveResult(), dayIndex: activeDay, date: resultDate(), selected, place: placeById, legActions: legNearbyPanel, openLegs, basisOpen });
 }
 function legNearbyPanel(leg: DemoLeg, index: number): string {
   const open = nearbyOpen && nearbyLegIndex === index;
@@ -366,13 +399,13 @@ function apiNearbyPanel(): string {
     ${nearbyKind === 'text' ? `<label class="request-label" for="nearby-query">찾고 싶은 장소${scoped ? ' (선택)' : ''}</label><input id="nearby-query" value="${html(nearbyQuery)}" placeholder="예: 조용한 정원이 있는 카페" />${scoped ? '<p class="helper">이 구간 주변을 우선으로 검색해요.</p>' : ''}` : `<p class="helper">${scoped ? '이 구간' : '이번 일차'}의 역과 환승역을 기준으로 반경 1km에서 추천해요.</p>`}
     <button type="button" class="add-place" data-action="load-nearby" ${loading.nearby || nearbyNeedsRecalculation() ? 'disabled' : ''}>${loading.nearby ? '추천을 찾고 있어요…' : '추천 받기'}</button>
     ${scoped && nearbyNeedsRecalculation() ? '<p class="helper">구간 주변을 다시 찾으려면 변경한 일정으로 재계산해 주세요.</p>' : ''}
-    <p class="helper" role="status">${html(messages.nearby)}</p>
-    ${availableNearby().map((place) => `<article class="recommend-card"><div class="recommend-body"><button type="button" class="recommend-name" data-action="focus" data-id="${place.id}">${html(place.name)} <span aria-hidden="true">↗</span></button><p>${html(place.area)}</p>${place.distanceMeters !== undefined ? `<p>추천 기준역에서 직선 ${Math.round(place.distanceMeters)}m · 도보 거리 아님</p>` : ''}<button type="button" class="recommend-add" data-action="recommend-add" data-id="${place.id}" ${draft.days[activeDay]!.placeIds.length >= 8 ? 'disabled' : ''}>＋ ${activeDay + 1}일차에 추가</button></div></article>`).join('')}`;
+    ${loading.nearby ? loadingCards('이동 구간 주변 장소를 찾고 있어요.') : `<p class="helper" role="status">${html(messages.nearby)}</p>
+    ${availableNearby().map((place) => `<article class="recommend-card"><div class="recommend-body"><button type="button" class="recommend-name" data-action="focus" data-id="${place.id}">${html(place.name)} <span aria-hidden="true">↗</span></button><p>${html(place.area)}</p>${place.distanceMeters !== undefined ? `<p>추천 기준역에서 직선 ${Math.round(place.distanceMeters)}m · 도보 거리 아님</p>` : ''}<button type="button" class="recommend-add" data-action="recommend-add" data-id="${place.id}" ${draft.days[activeDay]!.placeIds.length >= 8 ? 'disabled' : ''}>＋ ${activeDay + 1}일차에 추가</button></div></article>`).join('')}`}`;
 }
 function requestContext(kind: 'initial' | 'nearby' | 'search'): string {
   return JSON.stringify([draft.revision, draft.tags, draft.request, activeDay, view, result?.revision, kind === 'search' ? [dialog.open, search.value] : kind === 'initial' ? initialQuery() : [nearbyKind, nearbyQuery, nearbyOpen, nearbyLegIndex]]);
 }
-async function loadPlaces(kind: 'initial' | 'nearby' | 'search'): Promise<void> {
+async function loadPlaces(kind: 'initial' | 'nearby' | 'search', refresh = false): Promise<void> {
   if (!apiMode || loading[kind]) return;
   if (kind === 'nearby' && (view !== 'result' || !nearbyOpen || nearbyNeedsRecalculation())) return;
   const context = requestContext(kind), token = ++tokens[kind];
@@ -404,7 +437,7 @@ async function loadPlaces(kind: 'initial' | 'nearby' | 'search'): Promise<void> 
   messages[kind] = '조회 중입니다. 다른 조건으로 이동하면 응답을 반영하지 않아요.';
   if (kind === 'search') renderSearch(); else render();
   try {
-    const cached = placeCache.get(key);
+    const cached = refresh ? undefined : placeCache.get(key);
     const data = cached ?? (kind === 'initial' ? await api.initial(snapshot, day, query, initialAbort?.signal) : kind === 'nearby' && mode === 'nearby' ? { places: await api.nearby(snapshot, computed!, day, legIndex), clarification: null } : await api.search(query, bias));
     if (tokens[kind] !== token || requestContext(kind) !== context) return;
     if (!cached && !data.warnings?.length) {
@@ -416,8 +449,9 @@ async function loadPlaces(kind: 'initial' | 'nearby' | 'search'): Promise<void> 
     if (kind === 'initial') initialPool = ids;
     else if (kind === 'nearby') nearbyPool = ids;
     else searchPool = ids;
-    const found = kind === 'nearby' ? availableNearby().length : ids.length;
-    messages[kind] = [found ? `${found}곳을 찾았어요.${kind === 'search' ? ' 여러 곳을 골라 한 번에 추가하세요.' : ' 이미 일정에 있는 장소는 제외해요.'}` : data.clarification ? '' : '조건에 맞는 장소가 없어요. 지역이나 요청사항을 바꿔보세요.', data.clarification, data.notice, ...(data.warnings ?? [])].filter(Boolean).join(' ');
+    const found = kind === 'nearby' ? availableNearby().length : kind === 'initial' ? choiceCandidates().length - ownedPicks().size : ids.length;
+    const summary = found ? `${found}곳을 찾았어요.${kind === 'search' ? ' 여러 곳을 골라 한 번에 추가하세요.' : ''}` : data.clarification ? '' : '새로 추가할 장소가 없어요. 검색 조건을 바꿔보세요.';
+    messages[kind] = [summary, data.clarification, data.notice, ...(data.warnings ?? [])].filter(Boolean).join(' ');
     if (kind === 'initial') initialDays.set(day, { ids, message: messages.initial });
   } catch (error) {
     if (tokens[kind] === token && requestContext(kind) === context) messages[kind] = (error as Error).message;
@@ -447,9 +481,9 @@ function apiMapMarkup(): string {
     ${paths.map(({ mode, path }) => `<polyline points="${path.map((point) => apiPoint(point).join(',')).join(' ')}" fill="none" stroke="${mode === 'walking' ? '#258258' : '#3267d6'}" stroke-width="4" ${mode === 'walking' ? 'stroke-dasharray="4 10"' : ''} stroke-linecap="round"/>`).join('')}
     ${current.places.map((mark) => marker(placeById(mark.id), mark.order === null ? '+' : String(mark.order), mark.state === 'recommended', mark.state === 'pending')).join('')}</svg>
     <div id="demo-map-slot"></div>${mapPhase !== 'ready' ? `<div class="live-map-status" role="status">${html(mapStatusMessage)}</div>` : ''}
-    <div class="map-legend"><span><i class="legend-visit"></i>방문 장소</span><span><i class="legend-nearby"></i>추천 후보</span>${paths.some((entry) => entry.mode === 'transit') ? '<span><i class="legend-route"></i>노선 이동</span>' : ''}${paths.some((entry) => entry.mode === 'walking') ? '<span><i class="legend-walking"></i>도보</span>' : ''}</div>
+    <div class="map-legend"><span><i class="legend-visit"></i>방문 장소</span><span><i class="legend-nearby"></i>추천 후보</span>${paths.some((entry) => entry.mode === 'transit') ? '<span><i class="legend-route"></i>노선 이동</span>' : ''}${paths.some((entry) => entry.mode === 'walking') ? '<span><i class="legend-walking"></i>도보 참고선</span>' : ''}</div>
     ${focus ? `<div class="map-place-card"><div><span class="eyebrow">${focus.state === 'pending' ? '추가됨 · 재계산 전' : focus.state === 'recommended' ? '추천 후보' : '방문 장소'}</span><strong>${html(focus.name)}</strong><p>${html(placeById(focus.id).area)}</p></div><button type="button" data-action="clear-focus" class="icon-button" aria-label="장소 상세 닫기">×</button></div>` : ''}
-    <div class="map-disclaimer">${mapPhase === 'ready' ? 'Google 지도' : '위치 개략도'} · ${result?.days[activeDay]?.accessWalking ? '접근·직접 도보는 조회 경로, 노선·환승 구간은 역 좌표 간 참고선입니다' : '선은 역 좌표 간 참고선이며 실제 도로·선로 모양이 아닙니다'}</div>`;
+    <div class="map-disclaimer">${mapPhase === 'ready' ? 'Google 지도' : '위치 개략도'}${paths.length ? ' · 각 구간의 출발점과 도착점을 직선으로 이은 참고선입니다' : ''}</div>`;
 }
 function point(place: DemoPlace): [number, number] {
   if (apiMode) return apiPoint(place);
@@ -506,13 +540,13 @@ function mapView(): DemoMapView {
   const calculated = view === 'result' ? result?.days[activeDay] : undefined;
   const ids = calculated?.order ?? (view === 'result' && result ? [] : draft.days[activeDay]!.placeIds);
   const pending = view === 'result' ? pendingPlaceIds() : [];
-  const candidates = view === 'choose' ? choiceCandidates().filter((place) => !ids.includes(place.demoPlaceId)).map((place) => placeById(place.demoPlaceId)) : view === 'result' && calculated && nearbyOpen ? nearbyCandidates() : [];
+  const candidates = view === 'choose' && !loading.initial ? choiceCandidates().filter((place) => !ids.includes(place.demoPlaceId)).map((place) => placeById(place.demoPlaceId)) : view === 'result' && calculated && nearbyOpen ? nearbyCandidates() : [];
   const marks: DemoMapView['places'] = ids.map((id, index) => ({ ...placeById(id), order: index + 1, state: 'routed' }));
   pending.forEach((id) => marks.push({ ...placeById(id), order: null, state: 'pending' }));
   candidates.forEach((place) => marks.push({ ...place, order: null, state: 'recommended' }));
   const routeSegments: DemoMapView['routeSegments'] = apiMode && calculated ? calculated.legs.flatMap((leg) => {
     const transit = (leg.route ?? []).map((step) => ({ mode: step.line === '도보' ? 'walking' as const : 'transit' as const, from: step.fromStation.location, to: step.toStation.location }));
-    return leg.segments ? leg.segments.flatMap((step) => step.mode === 'walking' ? [{ mode: 'walking' as const, from: step.fromPoint.location, to: step.toPoint.location, path: step.path! }] : transit) : transit;
+    return leg.segments ? leg.segments.flatMap((step) => step.mode === 'walking' ? [{ mode: 'walking' as const, from: step.fromPoint.location, to: step.toPoint.location }] : transit) : transit;
   }) : undefined;
   return { activeDayId: String(activeDay), places: marks, selectedId: selected, showRoute: !!calculated, routeSegments };
 }
@@ -542,12 +576,15 @@ function render(): void {
   const focusData = focus?.dataset.action ? { ...focus.dataset } : undefined;
   const focusFieldId = focus?.id;
   const scroll = app.querySelector('.panel-content')?.scrollTop ?? 0;
+  const calculating = running && view !== 'input' && calculationNavigation === navigationRevision;
   const steps = [['input', '정보 입력'], ['choose', '관광지 선택'], ['result', '동선 결과']] as const;
   const title = view === 'input' ? '여행 정보 입력' : view === 'choose' ? '가보고 싶은 곳 더 고르기' : '나의 여행 동선';
-  const description = view === 'input' ? '날짜별로 가고 싶은 곳을 골라보세요.' : view === 'choose' ? '추천 장소를 일차별로 선택해 보세요.' : '방문 순서와 이동 정보를 확인하세요.';
+  const description = view === 'input' ? '여행 날짜와 가고 싶은 곳을 정해요.' : '';
   const buttonLabel = view === 'input' ? '추천 관광지 고르기' : view === 'choose' ? '선택한 장소로 동선 만들기' : '변경한 조건으로 다시 계산';
   const walkingBasis = view === 'result' ? result?.days[activeDay]?.accessWalking : draft.includeAccessWalking;
   const timingNote = walkingBasis ? '관광지↔역 도보 포함 · 체류시간 미포함' : '역 간 이동 기준 · 관광지↔역 이동·체류시간 미포함';
+  const refreshing = view === 'choose' ? loading.initial || running : view === 'result' && running;
+  const previousButton = view === 'input' ? '' : '<button type="button" class="step-button" data-action="previous"><span aria-hidden="true">←</span> 이전 단계</button>';
   const draftTools = `<div class="draft-tools" role="group" aria-label="여행 초안">
     <span id="draft-save-status" role="status">${html(draftSaveMessage)}</span>
     <button type="button" data-action="new-draft" ${canResetDraft() ? '' : 'disabled'}>새 초안</button>
@@ -555,7 +592,7 @@ function render(): void {
     <button type="button" data-action="export-draft" aria-label="여행 초안 내보내기">내보내기</button>
   </div>`;
   renderDemoMarkup(app, `<header class="site-header"><a href="${apiMode ? './demo.html' : './demo.html?mode=example'}" class="brand" aria-label="JR Pass Opt 데모 처음으로">JR Pass Opt</a><nav class="stepper" aria-label="여행 계획 단계">${steps.map(([step, label], index) => `${index ? '<span class="step-line" aria-hidden="true"></span>' : ''}<button type="button" data-action="view" data-view="${step}" ${view === step ? 'aria-current="step"' : ''} ${step === 'result' && !result ? 'disabled' : ''}><span class="step-no">${index + 1}</span>${label}${step === 'result' && isDirty() ? '<span class="change-dot" aria-label="변경됨"></span>' : ''}</button>`).join('')}</nav><span class="demo-badge">${apiMode ? '실제 API 연결 · PC 데모' : '예시 데이터 · PC 데모'}<a href="${apiMode ? './demo.html?mode=example' : './demo.html'}">${apiMode ? '예시 체험' : 'API 모드'}</a></span></header>
-    <main class="workspace"><section class="map-area" aria-label="일정 지도">${mapMarkup()}</section><aside class="planner" aria-label="여행 계획"><div class="panel-head"><div><h1>${title}</h1><p>${description}</p></div><span class="trip-length">${draft.dayCount}일 여행</span></div><div class="panel-content">${view === 'input' ? inputPanel() : view === 'choose' ? choosePanel() : resultPanel()}</div><footer class="panel-footer">${draftTools}${operationError ? `<p class="api-error" role="alert">${html(operationError)}</p>` : ''}${view === 'result' && isDirty() ? '<p class="footer-dirty">변경한 일정을 반영해 주세요.</p>' : ''}<button type="button" class="primary-button" data-action="${view === 'input' ? 'continue' : 'calculate'}" ${running ? 'disabled' : ''}>${running ? '<span class="spinner" aria-hidden="true"></span> 일정을 준비하고 있어요' : `${buttonLabel}<span aria-hidden="true">→</span>`}</button><p>${apiMode ? timingNote : '순서·시간·요금은 예시 데이터입니다'}</p></footer></aside></main>`);
+    <main class="workspace"><section class="map-area" aria-label="일정 지도">${mapMarkup()}</section><aside class="planner" aria-label="여행 계획"><div class="panel-head"><div><h1 id="planner-title" tabindex="-1">${title}</h1>${description ? `<p>${description}</p>` : ''}</div><div class="panel-head-tools"><span class="trip-length">${draft.dayCount}일 여행</span><button type="button" class="step-button" data-action="refresh" ${refreshing ? 'disabled' : ''}>새로고침</button></div></div><div class="panel-content">${calculating ? loadingCards('일차별 이동 경로를 조회하고 방문 순서를 계산하고 있어요.') : view === 'input' ? inputPanel() : view === 'choose' ? choosePanel() : resultPanel()}</div><footer class="panel-footer">${draftTools}${operationError ? `<p class="api-error" role="alert">${html(operationError)}</p>` : ''}${view === 'result' && isDirty() ? '<p class="footer-dirty">변경한 일정을 반영해 주세요.</p>' : ''}<div class="step-actions">${previousButton}<button type="button" class="primary-button" data-action="${view === 'input' ? 'continue' : 'calculate'}" ${running && view !== 'input' ? 'disabled' : ''}>${calculating ? '<span class="spinner" aria-hidden="true"></span> 일정을 준비하고 있어요' : `${buttonLabel}<span aria-hidden="true">→</span>`}</button></div><p>${apiMode ? timingNote : '순서·시간·요금은 예시 데이터입니다'}</p></footer></aside></main>`);
   const panel = app.querySelector('.panel-content');
   if (panel) panel.scrollTop = scroll;
   updateLiveMap();
@@ -567,7 +604,7 @@ function render(): void {
 function renderSearch(): void {
   const places = apiMode ? searchPool.map(placeById) : searchPlaces(search.value);
   const atLimit = draft.days[activeDay]!.placeIds.length + stagedPlaces.size >= 8;
-  searchResults.innerHTML = places.length ? places.map((place) => {
+  searchResults.innerHTML = loading.search ? loadingCards('검색한 장소를 불러오고 있어요.') : places.length ? places.map((place) => {
     const included = draft.days[activeDay]!.placeIds.includes(place.id);
     const checked = stagedPlaces.has(place.id);
     return `<button type="button" class="search-result ${checked ? 'selected' : ''}" data-add-id="${place.id}" aria-pressed="${checked}" ${included || (atLimit && !checked) ? 'disabled' : ''}><span class="search-result-mark" aria-hidden="true">${place.tags.includes('nature') ? '山' : '京'}</span><span><strong>${html(place.name)}</strong><small>${html(place.area)} · ${html(place.station)}</small></span><span class="search-add">${included ? '추가됨' : checked ? '선택됨' : '선택'}</span></button>`;
@@ -587,6 +624,7 @@ async function calculate(): Promise<void> {
   const request = ++latestRequest;
   const navigation = navigationRevision;
   running = true;
+  calculationNavigation = navigation;
   operationError = '';
   render();
   try {
@@ -606,7 +644,7 @@ async function calculate(): Promise<void> {
     if (navigation !== navigationRevision) return;
     operationError = (error as Error).message; notify(operationError);
   }
-  finally { running = false; render(); }
+  finally { running = false; calculationNavigation = undefined; render(); }
   app.querySelector<HTMLElement>('.day-tabs .active')?.focus({ preventScroll: true });
   if (!operationError && view === 'result') notify(apiMode ? '동선 계산 결과가 준비됐어요.' : '일정 예시가 준비됐어요. 주변 추천도 살펴보세요.');
 }
@@ -624,11 +662,18 @@ app.addEventListener('click', (event) => {
       if (apiMode) { const saved = initialDays.get(day); initialPool = saved?.ids ?? []; messages.initial = saved?.message ?? '추천 받기를 눌러 이날의 관광지를 찾아보세요.'; }
     }
     else if (action === 'load-initial') { void loadPlaces('initial'); return; }
+    else if (action === 'refresh') {
+      if (view === 'input') refreshInput();
+      else if (view === 'result') void calculate();
+      else if (apiMode) void loadPlaces('initial', true);
+      else { render(); notify('현재 조건의 예시 추천을 표시했어요.'); }
+      return;
+    }
     else if (action === 'load-nearby') { void loadPlaces('nearby'); return; }
     else if (action === 'nearby-kind') { nearbyKind = button.dataset.kind === 'text' ? 'text' : 'nearby'; resetNearby(); selected = undefined; }
     else if (action === 'continue') { if (!enterChoose()) return; }
-    else if (action === 'view') {
-      const next = button.dataset.view;
+    else if (action === 'view' || action === 'previous') {
+      const next = action === 'view' ? button.dataset.view : view === 'result' ? 'choose' : 'input';
       if (next === view) return;
       if (apiMode) { cancelInitialRequest(); tokens.nearby++; loading.nearby = false; }
       if (next === 'choose') { if (!enterChoose()) return; }
@@ -670,7 +715,8 @@ app.addEventListener('click', (event) => {
     else if (action === 'new-draft') { startNewDraft(); return; }
     else if (action === 'calculate') { void calculate(); return; }
     render();
-    if (action === 'view' || action === 'continue' || action === 'day') app.querySelector('.panel-content')?.scrollTo(0, 0);
+    if (action === 'view' || action === 'previous' || action === 'continue' || action === 'day') app.querySelector('.panel-content')?.scrollTo(0, 0);
+    if (action === 'previous') app.querySelector<HTMLElement>('#planner-title')?.focus({ preventScroll: true });
     if (action === 'recommend-add') {
       const focusTarget = nearbyLegIndex === undefined ? `.pending-place-focus[data-id="${button.dataset.id}"]` : `[data-action="toggle-leg-nearby"][data-leg="${nearbyLegIndex}"]`;
       app.querySelector<HTMLElement>(focusTarget)?.focus({ preventScroll: true });
@@ -680,9 +726,10 @@ app.addEventListener('click', (event) => {
   } catch (error) { notify((error as Error).message); }
 });
 app.addEventListener('keydown', (event) => {
-  if ((event.target as HTMLElement).id === 'nearby-query' && event.key === 'Enter' && !event.isComposing) {
+  const fieldId = (event.target as HTMLElement).id;
+  if ((fieldId === 'choice-query' || fieldId === 'nearby-query') && event.key === 'Enter' && !event.isComposing) {
     event.preventDefault();
-    void loadPlaces('nearby');
+    void loadPlaces(fieldId === 'choice-query' ? 'initial' : 'nearby');
     return;
   }
   const element = (event.target as Element).closest<SVGElement>('.map-marker');

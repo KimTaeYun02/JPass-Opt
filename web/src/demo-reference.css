@@ -91,3 +91,65 @@ input,select,textarea{border-color:#d5dbe4;border-radius:6px;background:#fff}but
 }
 .pass-comparison h2 { font-size: 13px; }
 .pass-comparison p { color: var(--muted); font-size: 11px; }
+
+.planner-options {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin: 16px 0;
+}
+.panel-head-tools { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+.step-actions { display: flex; align-items: stretch; gap: 8px; }
+.step-actions .primary-button { flex: 1; min-width: 0; }
+.step-button {
+  border: 1px solid #cdd5e1;
+  border-radius: 6px;
+  color: var(--ink);
+  font-size: 12px;
+  min-height: 36px;
+  padding: 8px 10px;
+  white-space: nowrap;
+}
+.step-button:hover:not(:disabled) { background: #f4f6f9; }
+.step-button:disabled { opacity: .5; cursor: default; }
+.planner-options summary, .choice-summary summary {
+  color: var(--ink, #243044);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+.planner-options summary { padding: 12px; }
+.planner-options-body { padding: 0 12px 12px; }
+.planner-options-body .start-time { justify-content: space-between; margin: 8px 0 16px; }
+.planner-options-body .taste-heading { margin-top: 16px; }
+.choice-summary .choice-base { margin-top: 10px; }
+.route-basis summary, .route-transit summary { cursor: pointer; }
+.route-basis p { margin: 8px 0 0; }
+.route-transit .leg-head { margin: 0; }
+.leg-summary-label::after { content: ' ▸'; }
+.route-transit[open] .leg-summary-label::after { content: ' ▾'; }
+.route-transit[open] .leg-head { margin-bottom: 8px; }
+.loading-cards { margin: 14px 0; }
+.loading-cards p { margin-bottom: 10px; font-size: 12px; color: var(--muted); }
+.loading-card {
+  min-height: 64px;
+  border: 1px solid #dce1e8;
+  border-radius: 9px;
+  padding: 14px;
+  margin-bottom: 8px;
+  display: grid;
+  align-content: space-between;
+}
+.loading-card span {
+  height: 8px;
+  width: 65%;
+  border-radius: 6px;
+  background: #e8ebef;
+  animation: loading-pulse 1.4s ease-in-out infinite alternate;
+}
+.loading-card span + span { width: 37%; }
+.loading-card:nth-child(2) span { animation-delay: .15s; }
+.loading-card:nth-child(3) span { animation-delay: .3s; }
+@keyframes loading-pulse { to { opacity: .4; } }
+@media (prefers-reduced-motion: reduce) {
+  .loading-card span, .spinner { animation: none; }
+}
