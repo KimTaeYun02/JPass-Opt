@@ -1,0 +1,118 @@
+{
+  "pass_id": "jr_east_pass",
+  "name": "JR EAST PASS",
+  "document_path": "passes/jr_east_pass/document.md",
+  "language": "ja",
+  "source_languages": [
+    "ja"
+  ],
+  "retrieved_at": "2026-12-06",
+  "sections": [
+    {
+      "chunk_id": "jr_east_pass:01",
+      "heading": "商品版・価格・有効期間",
+      "topic": "price_validity",
+      "evidence_type": "official_summary",
+      "source_ids": [
+        "S1",
+        "S3"
+      ],
+      "candidate_retrieval": false,
+      "include_for_judgment": true
+    },
+    {
+      "chunk_id": "jr_east_pass:02",
+      "heading": "JR線・提携会社線の対象範囲",
+      "topic": "coverage",
+      "evidence_type": "official_summary",
+      "source_ids": [
+        "S1",
+        "S2",
+        "S3"
+      ],
+      "candidate_retrieval": true,
+      "include_for_judgment": true
+    },
+    {
+      "chunk_id": "jr_east_pass:03",
+      "heading": "東武鉄道の対象区間と直通特急の制限",
+      "topic": "coverage_exceptions",
+      "evidence_type": "official_summary",
+      "source_ids": [
+        "S1",
+        "S2"
+      ],
+      "candidate_retrieval": true,
+      "include_for_judgment": true
+    },
+    {
+      "chunk_id": "jr_east_pass:04",
+      "heading": "予約・列車種別・追加料金",
+      "topic": "train_conditions",
+      "evidence_type": "official_summary",
+      "source_ids": [
+        "S2"
+      ],
+      "candidate_retrieval": false,
+      "include_for_judgment": true
+    },
+    {
+      "chunk_id": "jr_east_pass:05",
+      "heading": "利用資格・購入・提示",
+      "topic": "eligibility",
+      "evidence_type": "official_summary",
+      "source_ids": [
+        "S1",
+        "S2",
+        "S3"
+      ],
+      "candidate_retrieval": false,
+      "include_for_judgment": true
+    },
+    {
+      "chunk_id": "jr_east_pass:06",
+      "heading": "変更・払戻し・取扱い",
+      "topic": "administration",
+      "evidence_type": "official_summary",
+      "source_ids": [
+        "S2"
+      ],
+      "candidate_retrieval": false,
+      "include_for_judgment": false
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "JR EAST PASS 商品ページ",
+      "url": "https://www.jreast.co.jp/multi/pass/eastpass.html",
+      "kind": "公式商品案内",
+      "language": "ja"
+    },
+    {
+      "id": "S2",
+      "title": "JR EAST PASS 運送条件",
+      "url": "https://www.jreast.co.jp/multi/pass/eastpass_terms.html",
+      "kind": "公式運送条件（2026年3月現在）",
+      "language": "ja"
+    },
+    {
+      "id": "S3",
+      "title": "訪日外国人旅行者向け鉄道パスの見直し",
+      "url": "https://www.jreast.co.jp/press/2025/20260128_ho03.pdf",
+      "kind": "公式発表、2026-01-28、JR EAST PASSはPDF4ページ目",
+      "language": "ja"
+    },
+    {
+      "id": "M1",
+      "title": "JR EAST PASS 利用可能地域図",
+      "url": "https://www.jreast.co.jp/multi/pass/img/eastpass/map_available-area_en.png",
+      "kind": "公式地図・リンクのみ",
+      "language": "en"
+    }
+  ],
+  "open_issues": [
+    "JR線の駅別・区間別境界、全路線名の列挙は未整備。地域図リンクを保持し、境界案件は追加の鉄道路線資料・原図で確認する。",
+    "商品案内と約款の対象名リストを保持したが、CSV line_cdへの対応付けは実施していない。"
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "pass_id": "jr_tokyowide_pass",
+  "name": "JR TOKYO Wide Pass",
+  "document_path": "passes/jr_tokyowide_pass/document.md",
+  "language": "ja",
+  "source_languages": [
+    "ja",
+    "en"
+  ],
+  "retrieved_at": "2026-12-06",
+  "sections": [
+    {
+      "chunk_id": "jr_tokyowide_pass:01",
+      "heading": "価格・券種・連続3日間",
+      "topic": "price_validity",
+      "evidence_type": "official_summary",
+      "source_ids": [
+        "S1",
+        "S2"
+      ],
+      "candidate_retrieval": false,
+      "include_for_judgment": true
+    },
+    {
+      "chunk_id": "jr_tokyowide_pass:02",
+      "heading": "JR東日本線の対象地域と列車",
+      "topic": "coverage",
+      "evidence_type": "official_summary",
+      "source_ids": [
+        "S1",
+        "S2",
+        "M1"
+      ],
+      "candidate_retrieval": true,
+      "include_for_judgment": true
+    },
+    {
+      "chunk_id": "jr_tokyowide_pass:03",
+      "heading": "対象の提携会社線と限定区間",
+      "topic": "coverage",
+      "evidence_type": "official_summary",
+      "source_ids": [
+        "S1",
+        "S2"
+      ],
+      "candidate_retrieval": true,
+      "include_for_judgment": true
+    },
+    {
+      "chunk_id": "jr_tokyowide_pass:04",
+      "heading": "東武鉄道の直通特急・普通列車の条件",
+      "topic": "coverage_exceptions",
+      "evidence_type": "official_summary",
+      "source_ids": [
+        "S1",
+        "S2"
+      ],
+      "candidate_retrieval": true,
+      "include_for_judgment": true
+    },
+    {
+      "chunk_id": "jr_tokyowide_pass:05",
+      "heading": "対象外と追加支払いが必要な列車・設備",
+      "topic": "coverage_exceptions",
+      "evidence_type": "official_summary",
+      "source_ids": [
+        "S1",
+        "S2"
+      ],
+      "candidate_retrieval": true,
+      "include_for_judgment": true
+    },
+    {
+      "chunk_id": "jr_tokyowide_pass:06",
+      "heading": "指定席の取得と空席利用",
+      "topic": "train_conditions",
+      "evidence_type": "official_summary",
+      "source_ids": [
+        "S2"
+      ],
+      "candidate_retrieval": false,
+      "include_for_judgment": true
+    },
+    {
+      "chunk_id": "jr_tokyowide_pass:07",
+      "heading": "利用資格・旅券・譲渡制限",
+      "topic": "eligibility",
+      "evidence_type": "official_summary",
+      "source_ids": [
+        "S2"
+      ],
+      "candidate_retrieval": false,
+      "include_for_judgment": true
+    },
+    {
+      "chunk_id": "jr_tokyowide_pass:08",
+      "heading": "変更・紛失・払戻し・その他取扱い",
+      "topic": "administration",
+      "evidence_type": "official_summary",
+      "source_ids": [
+        "S2"
+      ],
+      "candidate_retrieval": false,
+      "include_for_judgment": false
+    },
+    {
+      "chunk_id": "jr_tokyowide_pass:09",
+      "heading": "地図の表示情報と解釈限界",
+      "topic": "coverage",
+      "evidence_type": "map_transcription",
+      "source_ids": [
+        "M1",
+        "S1"
+      ],
+      "candidate_retrieval": true,
+      "include_for_judgment": true
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "JR TOKYO Wide Pass 商品ページ",
+      "url": "https://www.jreast.co.jp/multi/pass/tokyowidepass.html",
+      "kind": "公式商品案内",
+      "language": "ja"
+    },
+    {
+      "id": "S2",
+      "title": "JR TOKYO Wide Pass 運送条件",
+      "url": "https://www.jreast.co.jp/multi/pass/tokyowidepass_terms.html",
+      "kind": "公式運送条件、2026年3月現在",
+      "language": "ja"
+    },
+    {
+      "id": "M1",
+      "title": "JR TOKYO Wide Pass 利用可能地域図",
+      "url": "https://www.jreast.co.jp/multi/pass/img/tokyowidepass/map_available-area_en.png",
+      "kind": "公式地図リンク・ユーザー提供画像の表示情報を整理",
+      "language": "en"
+    }
+  ],
+  "open_issues": [
+    "地域図は概略図。JRの全路線名、詳細な境界駅、全途中駅、CSV line_cdとの対応は未整備。",
+    "地図で特定できない区間は「情報不足」とする。地域内の座標という理由だけで全線利用可としない。",
+    "地図の表示情報を整理した節はmap_transcriptionであり、公式約款本文の逐語転載ではない。",
+    "画像ファイル自体はこの追加文書・ZIPに収録しない。既存のローカル画像は別途保持する。"
+  ]
+}

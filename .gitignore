@@ -10,4 +10,5 @@ __pycache__/
 .cache
 extensions.txt
 backend/tests/*
+backend/pass_rcmd_test/
 .env

@@ -1,0 +1,1013 @@
+{
+  "schema_version": 1,
+  "retrieved_at": "2026-12-06",
+  "scope": "8 selected passes including JR TOKYO Wide Pass",
+  "embedding_status": "not_embedded",
+  "passes": [
+    {
+      "pass_id": "jr_tokyowide_pass",
+      "name": "JR TOKYO Wide Pass",
+      "document_path": "passes/jr_tokyowide_pass/document.md",
+      "language": "ja",
+      "source_languages": [
+        "ja",
+        "en"
+      ],
+      "retrieved_at": "2026-12-06",
+      "sections": [
+        {
+          "chunk_id": "jr_tokyowide_pass:01",
+          "heading": "価格・券種・連続3日間",
+          "topic": "price_validity",
+          "evidence_type": "official_summary",
+          "source_ids": [
+            "S1",
+            "S2"
+          ],
+          "candidate_retrieval": false,
+          "include_for_judgment": true
+        },
+        {
+          "chunk_id": "jr_tokyowide_pass:02",
+          "heading": "JR東日本線の対象地域と列車",
+          "topic": "coverage",
+          "evidence_type": "official_summary",
+          "source_ids": [
+            "S1",
+            "S2",
+            "M1"
+          ],
+          "candidate_retrieval": true,
+          "include_for_judgment": true
+        },
+        {
+          "chunk_id": "jr_tokyowide_pass:03",
+          "heading": "対象の提携会社線と限定区間",
+          "topic": "coverage",
+          "evidence_type": "official_summary",
+          "source_ids": [
+            "S1",
+            "S2"
+          ],
+          "candidate_retrieval": true,
+          "include_for_judgment": true
+        },
+        {
+          "chunk_id": "jr_tokyowide_pass:04",
+          "heading": "東武鉄道の直通特急・普通列車の条件",
+          "topic": "coverage_exceptions",
+          "evidence_type": "official_summary",
+          "source_ids": [
+            "S1",
+            "S2"
+          ],
+          "candidate_retrieval": true,
+          "include_for_judgment": true
+        },
+        {
+          "chunk_id": "jr_tokyowide_pass:05",
+          "heading": "対象外と追加支払いが必要な列車・設備",
+          "topic": "coverage_exceptions",
+          "evidence_type": "official_summary",
+          "source_ids": [
+            "S1",
+            "S2"
+          ],
+          "candidate_retrieval": true,
+          "include_for_judgment": true
+        },
+        {
+          "chunk_id": "jr_tokyowide_pass:06",
+          "heading": "指定席の取得と空席利用",
+          "topic": "train_conditions",
+          "evidence_type": "official_summary",
+          "source_ids": [
+            "S2"
+          ],
+          "candidate_retrieval": false,
+          "include_for_judgment": true
+        },
+        {
+          "chunk_id": "jr_tokyowide_pass:07",
+          "heading": "利用資格・旅券・譲渡制限",
+          "topic": "eligibility",
+          "evidence_type": "official_summary",
+          "source_ids": [
+            "S2"
+          ],
+          "candidate_retrieval": false,
+          "include_for_judgment": true
+        },
+        {
+          "chunk_id": "jr_tokyowide_pass:08",
+          "heading": "変更・紛失・払戻し・その他取扱い",
+          "topic": "administration",
+          "evidence_type": "official_summary",
+          "source_ids": [
+            "S2"
+          ],
+          "candidate_retrieval": false,
+          "include_for_judgment": false
+        },
+        {
+          "chunk_id": "jr_tokyowide_pass:09",
+          "heading": "地図の表示情報と解釈限界",
+          "topic": "coverage",
+          "evidence_type": "map_transcription",
+          "source_ids": [
+            "M1",
+            "S1"
+          ],
+          "candidate_retrieval": true,
+          "include_for_judgment": true
+        }
+      ],
+      "sources": [
+        {
+          "id": "S1",
+          "title": "JR TOKYO Wide Pass 商品ページ",
+          "url": "https://www.jreast.co.jp/multi/pass/tokyowidepass.html",
+          "kind": "公式商品案内",
+          "language": "ja"
+        },
+        {
+          "id": "S2",
+          "title": "JR TOKYO Wide Pass 運送条件",
+          "url": "https://www.jreast.co.jp/multi/pass/tokyowidepass_terms.html",
+          "kind": "公式運送条件、2026年3月現在",
+          "language": "ja"
+        },
+        {
+          "id": "M1",
+          "title": "JR TOKYO Wide Pass 利用可能地域図",
+          "url": "https://www.jreast.co.jp/multi/pass/img/tokyowidepass/map_available-area_en.png",
+          "kind": "公式地図リンク・ユーザー提供画像の表示情報を整理",
+          "language": "en"
+        }
+      ],
+      "open_issues": [
+        "地域図は概略図。JRの全路線名、詳細な境界駅、全途中駅、CSV line_cdとの対応は未整備。",
+        "地図で特定できない区間は「情報不足」とする。地域内の座標という理由だけで全線利用可としない。",
+        "地図の表示情報を整理した節はmap_transcriptionであり、公式約款本文の逐語転載ではない。",
+        "画像ファイル自体はこの追加文書・ZIPに収録しない。既存のローカル画像は別途保持する。"
+      ]
+    },
+    {
+      "pass_id": "jr_east_pass",
+      "name": "JR EAST PASS",
+      "document_path": "passes/jr_east_pass/document.md",
+      "language": "ja",
+      "source_languages": [
+        "ja"
+      ],
+      "retrieved_at": "2026-12-06",
+      "sections": [
+        {
+          "chunk_id": "jr_east_pass:01",
+          "heading": "商品版・価格・有効期間",
+          "topic": "price_validity",
+          "evidence_type": "official_summary",
+          "source_ids": [
+            "S1",
+            "S3"
+          ],
+          "candidate_retrieval": false,
+          "include_for_judgment": true
+        },
+        {
+          "chunk_id": "jr_east_pass:02",
+          "heading": "JR線・提携会社線の対象範囲",
+          "topic": "coverage",
+          "evidence_type": "official_summary",
+          "source_ids": [
+            "S1",
+            "S2",
+            "S3"
+          ],
+          "candidate_retrieval": true,
+          "include_for_judgment": true
+        },
+        {
+          "chunk_id": "jr_east_pass:03",
+          "heading": "東武鉄道の対象区間と直通特急の制限",
+          "topic": "coverage_exceptions",
+          "evidence_type": "official_summary",
+          "source_ids": [
+            "S1",
+            "S2"
+          ],
+          "candidate_retrieval": true,
+          "include_for_judgment": true
+        },
+        {
+          "chunk_id": "jr_east_pass:04",
+          "heading": "予約・列車種別・追加料金",
+          "topic": "train_conditions",
+          "evidence_type": "official_summary",
+          "source_ids": [
+            "S2"
+          ],
+          "candidate_retrieval": false,
+          "include_for_judgment": true
+        },
+        {
+          "chunk_id": "jr_east_pass:05",
+          "heading": "利用資格・購入・提示",
+          "topic": "eligibility",
+          "evidence_type": "official_summary",
+          "source_ids": [
+            "S1",
+            "S2",
+            "S3"
+          ],
+          "candidate_retrieval": false,
+          "include_for_judgment": true
+        },
+        {
+          "chunk_id": "jr_east_pass:06",
+          "heading": "変更・払戻し・取扱い",
+          "topic": "administration",
+          "evidence_type": "official_summary",
+          "source_ids": [
+            "S2"
+          ],
+          "candidate_retrieval": false,
+          "include_for_judgment": false
+        }
+      ],
+      "sources": [
+        {
+          "id": "S1",
+          "title": "JR EAST PASS 商品ページ",
+          "url": "https://www.jreast.co.jp/multi/pass/eastpass.html",
+          "kind": "公式商品案内",
+          "language": "ja"
+        },
+        {
+          "id": "S2",
+          "title": "JR EAST PASS 運送条件",
+          "url": "https://www.jreast.co.jp/multi/pass/eastpass_terms.html",
+          "kind": "公式運送条件（2026年3月現在）",
+          "language": "ja"
+        },
+        {
+          "id": "S3",
+          "title": "訪日外国人旅行者向け鉄道パスの見直し",
+          "url": "https://www.jreast.co.jp/press/2025/20260128_ho03.pdf",
+          "kind": "公式発表、2026-01-28、JR EAST PASSはPDF4ページ目",
+          "language": "ja"
+        },
+        {
+          "id": "M1",
+          "title": "JR EAST PASS 利用可能地域図",
+          "url": "https://www.jreast.co.jp/multi/pass/img/eastpass/map_available-area_en.png",
+          "kind": "公式地図・リンクのみ",
+          "language": "en"
+        }
+      ],
+      "open_issues": [
+        "JR線の駅別・区間別境界、全路線名の列挙は未整備。地域図リンクを保持し、境界案件は追加の鉄道路線資料・原図で確認する。",
+        "商品案内と約款の対象名リストを保持したが、CSV line_cdへの対応付けは実施していない。"
+      ]
+    },
+    {
+      "pass_id": "tokyo_free_ticket",
+      "name": "東京フリーきっぷ / Tokyo 1-Day Ticket",
+      "document_path": "passes/tokyo_free_ticket/document.md",
+      "language": "ja",
+      "source_languages": [
+        "ja"
+      ],
+      "retrieved_at": "2026-12-06",
+      "sections": [
+        {
+          "chunk_id": "tokyo_free_ticket:01",
+          "heading": "価格・有効期間",
+          "topic": "price_validity",
+          "evidence_type": "official_summary",
+          "source_ids": [
+            "S1",
+            "S2",
+            "S3"
+          ],
+          "candidate_retrieval": false,
+          "include_for_judgment": true
+        },
+        {
+          "chunk_id": "tokyo_free_ticket:02",
+          "heading": "JR・地下鉄・都営交通の対象範囲",
+          "topic": "coverage",
+          "evidence_type": "official_summary",
+          "source_ids": [
+            "S1",
+            "S2",
+            "S3"
+          ],
+          "candidate_retrieval": true,
+          "include_for_judgment": true
+        },
+        {
+          "chunk_id": "tokyo_free_ticket:03",
+          "heading": "検索補助用の地下鉄路線名",
+          "topic": "coverage",
+          "evidence_type": "official_summary",
+          "source_ids": [
+            "S1",
+            "S3",
+            "S4"
+          ],
+          "candidate_retrieval": true,
+          "include_for_judgment": true
+        },
+        {
+          "chunk_id": "tokyo_free_ticket:04",
+          "heading": "JRの運賃部分と列車料金の区別",
+          "topic": "coverage_exceptions",
+          "evidence_type": "official_summary",
+          "source_ids": [
+            "S2"
+          ],
+          "candidate_retrieval": true,
+          "include_for_judgment": true
+        },
+        {
+          "chunk_id": "tokyo_free_ticket:05",
+          "heading": "購入媒体・変更・払戻し",
+          "topic": "administration",
+          "evidence_type": "official_summary",
+          "source_ids": [
+            "S2",
+            "S3"
+          ],
+          "candidate_retrieval": false,
+          "include_for_judgment": false
+        }
+      ],
+      "sources": [
+        {
+          "id": "S1",
+          "title": "東京フリーきっぷ 商品概要",
+          "url": "https://www.jreast.co.jp/multi/pass/tokyo_free.html",
+          "kind": "公式商品案内",
+          "language": "ja"
+        },
+        {
+          "id": "S2",
+          "title": "東京フリーきっぷ 詳細条件・利用表",
+          "url": "https://www.jreast.co.jp/tickets/info.aspx?GoodsCd=2487",
+          "kind": "公式商品案内",
+          "language": "ja"
+        },
+        {
+          "id": "S3",
+          "title": "東京メトロ 各種一日乗車券・東京フリーきっぷの節",
+          "url": "https://www.tokyometro.jp/ticket/value/1day/index.html",
+          "kind": "公式商品案内",
+          "language": "ja"
+        },
+        {
+          "id": "S4",
+          "title": "都営地下鉄 4路線の事業案内",
+          "url": "https://www.kotsu.metro.tokyo.jp/about/service/subway.html",
+          "kind": "公式路線補助資料",
+          "language": "ja"
+        },
+        {
+          "id": "M1",
+          "title": "東京フリーきっぷ フリーエリア図",
+          "url": "https://www.jreast.co.jp/tickets/mapimg/2487-1.gif",
+          "kind": "公式地図・リンクのみ",
+          "language": "ja"
+        }
+      ],
+      "open_issues": [
+        "東京23区内JRの駅別境界は本文から全列挙していない。全駅・全line_cd対応は未完成。",
+        "商品名は東京フリーきっぷとして対応させた。東京メトロ24時間券・Tokyo Subway Ticketとは別商品。",
+        "購入可否の駅別除外やPASMO種類別の細則は、この要約では全項目を転記していない。"
+      ]
+    },
+    {
+      "pass_id": "tokunai_pass",
+      "name": "都区内パス / Tokyo Metropolitan District Pass",
+      "document_path": "passes/tokunai_pass/document.md",
+      "language": "ja",
+      "source_languages": [
+        "ja"
+      ],
+      "retrieved_at": "2026-12-06",
+      "sections": [
+        {
+          "chunk_id": "tokunai_pass:01",
+          "heading": "価格・有効期間",
+          "topic": "price_validity",
+          "evidence_type": "official_summary",
+          "source_ids": [
+            "S1",
+            "S2"
+          ],
+          "candidate_retrieval": false,
+          "include_for_judgment": true
+        },
+        {
+          "chunk_id": "tokunai_pass:02",
+          "heading": "JRの対象範囲と除外会社",
+          "topic": "coverage",
+          "evidence_type": "official_summary",
+          "source_ids": [
+            "S1",
+            "S2"
+          ],
+          "candidate_retrieval": true,
+          "include_for_judgment": true
+        },
+        {
+          "chunk_id": "tokunai_pass:03",
+          "heading": "特急・新幹線・設備料金と乗越し",
+          "topic": "coverage_exceptions",
+          "evidence_type": "official_summary",
+          "source_ids": [
+            "S2"
+          ],
+          "candidate_retrieval": true,
+          "include_for_judgment": true
+        },
+        {
+          "chunk_id": "tokunai_pass:04",
+          "heading": "購入・資格・変更・払戻し",
+          "topic": "administration",
+          "evidence_type": "official_summary",
+          "source_ids": [
+            "S2"
+          ],
+          "candidate_retrieval": false,
+          "include_for_judgment": false
+        }
+      ],
+      "sources": [
+        {
+          "id": "S1",
+          "title": "都区内パス 商品概要",
+          "url": "https://www.jreast.co.jp/multi/pass/tokunai_pass.html",
+          "kind": "公式商品案内",
+          "language": "ja"
+        },
+        {
+          "id": "S2",
+          "title": "都区内パス 詳細条件・列車利用表",
+          "url": "https://www.jreast.co.jp/tickets/info.aspx?GoodsCd=2485",
+          "kind": "公式商品案内",
+          "language": "ja"
+        },
+        {
+          "id": "M1",
+          "title": "都区内パス フリーエリア図",
+          "url": "https://www.jreast.co.jp/tickets/mapimg/2485-1.jpg",
+          "kind": "公式地図・リンクのみ",
+          "language": "ja"
+        }
+      ],
+      "open_issues": [
+        "JR全路線名・境界駅一覧は未展開。名前に「東京」が付く、都内の座標である、というだけで適用を確定しない。",
+        "ユーザーの「ド쿄 시내 패스」は都区内パスとして整理。東京フリーきっぷと混同しない。"
+      ]
+    },
+    {
+      "pass_id": "yokohama_minatomirai_pass",
+      "name": "ヨコハマ・みなとみらいパス",
+      "document_path": "passes/yokohama_minatomirai_pass/document.md",
+      "language": "ja",
+      "source_languages": [
+        "ja"
+      ],
+      "retrieved_at": "2026-12-06",
+      "sections": [
+        {
+          "chunk_id": "yokohama_minatomirai_pass:01",
+          "heading": "価格・有効期間",
+          "topic": "price_validity",
+          "evidence_type": "official_summary",
+          "source_ids": [
+            "S1",
+            "S2"
+          ],
+          "candidate_retrieval": false,
+          "include_for_judgment": true
+        },
+        {
+          "chunk_id": "yokohama_minatomirai_pass:02",
+          "heading": "JR区間とみなとみらい線の対象範囲",
+          "topic": "coverage",
+          "evidence_type": "official_summary",
+          "source_ids": [
+            "S1",
+            "S2",
+            "S3"
+          ],
+          "candidate_retrieval": true,
+          "include_for_judgment": true
+        },
+        {
+          "chunk_id": "yokohama_minatomirai_pass:03",
+          "heading": "列車料金・対象外区間・バス",
+          "topic": "coverage_exceptions",
+          "evidence_type": "official_summary",
+          "source_ids": [
+            "S1",
+            "S2"
+          ],
+          "candidate_retrieval": true,
+          "include_for_judgment": true
+        },
+        {
+          "chunk_id": "yokohama_minatomirai_pass:04",
+          "heading": "購入・利用資格・変更・払戻し",
+          "topic": "administration",
+          "evidence_type": "official_summary",
+          "source_ids": [
+            "S2"
+          ],
+          "candidate_retrieval": false,
+          "include_for_judgment": false
+        }
+      ],
+      "sources": [
+        {
+          "id": "S1",
+          "title": "ヨコハマ・みなとみらいパス 商品概要",
+          "url": "https://www.jreast.co.jp/multi/pass/yokohama_minatomirai.html",
+          "kind": "公式商品案内",
+          "language": "ja"
+        },
+        {
+          "id": "S2",
+          "title": "ヨコハマ・みなとみらいパス 詳細条件・利用表",
+          "url": "https://www.jreast.co.jp/tickets/info.aspx?GoodsCd=2483",
+          "kind": "公式商品案内",
+          "language": "ja"
+        },
+        {
+          "id": "S3",
+          "title": "みなとみらい線 全駅時刻表入口",
+          "url": "https://www.mm21railway.co.jp/m/jikokuhyo/index.html",
+          "kind": "公式駅名補助資料",
+          "language": "ja"
+        },
+        {
+          "id": "M1",
+          "title": "ヨコハマ・みなとみらいパス エリア図",
+          "url": "https://www.jreast.co.jp/tickets/mapimg/2483-1.gif",
+          "kind": "公式地図・リンクのみ",
+          "language": "ja"
+        }
+      ],
+      "open_issues": [
+        "JR横浜～新杉田の途中駅一覧は未展開。両端とノ線だけで曖昧な経路を自動確定しない。"
+      ]
+    },
+    {
+      "pass_id": "monorail_yamanote_discount",
+      "name": "モノレール＆山手線内割引きっぷ",
+      "document_path": "passes/monorail_yamanote_discount/document.md",
+      "language": "ja",
+      "source_languages": [
+        "ja"
+      ],
+      "retrieved_at": "2026-12-06",
+      "sections": [
+        {
+          "chunk_id": "monorail_yamanote_discount:01",
+          "heading": "価格・券種",
+          "topic": "price_validity",
+          "evidence_type": "official_summary",
+          "source_ids": [
+            "S1",
+            "S2"
+          ],
+          "candidate_retrieval": false,
+          "include_for_judgment": true
+        },
+        {
+          "chunk_id": "monorail_yamanote_discount:02",
+          "heading": "出発駅・経由駅・到着区域と制限",
+          "topic": "coverage",
+          "evidence_type": "official_summary",
+          "source_ids": [
+            "S1"
+          ],
+          "candidate_retrieval": true,
+          "include_for_judgment": true
+        },
+        {
+          "chunk_id": "monorail_yamanote_discount:03",
+          "heading": "到着駅の検索補助",
+          "topic": "coverage",
+          "evidence_type": "official_summary",
+          "source_ids": [
+            "S1"
+          ],
+          "candidate_retrieval": true,
+          "include_for_judgment": true
+        },
+        {
+          "chunk_id": "monorail_yamanote_discount:04",
+          "heading": "発売日・利用日の判定",
+          "topic": "validity",
+          "evidence_type": "official_summary",
+          "source_ids": [
+            "S1"
+          ],
+          "candidate_retrieval": false,
+          "include_for_judgment": true
+        },
+        {
+          "chunk_id": "monorail_yamanote_discount:05",
+          "heading": "購入・払戻し・未記載資格",
+          "topic": "administration",
+          "evidence_type": "official_summary",
+          "source_ids": [
+            "S1",
+            "S3"
+          ],
+          "candidate_retrieval": false,
+          "include_for_judgment": false
+        }
+      ],
+      "sources": [
+        {
+          "id": "S1",
+          "title": "モノレール＆山手線内割引きっぷ 条件・日付表",
+          "url": "https://www.tokyo-monorail.co.jp/tickets/value/yamanote.html",
+          "kind": "公式商品案内",
+          "language": "ja"
+        },
+        {
+          "id": "S2",
+          "title": "2026年3月14日 価格改定案内",
+          "url": "https://www.tokyo-monorail.co.jp/pdf/price_change_notice.pdf",
+          "kind": "公式価格改定PDF",
+          "language": "ja"
+        },
+        {
+          "id": "S3",
+          "title": "東京モノレール おトクなきっぷ一覧",
+          "url": "https://www.tokyo-monorail.co.jp/tickets/value/",
+          "kind": "公式商品案内",
+          "language": "ja"
+        },
+        {
+          "id": "M1",
+          "title": "設定区間図",
+          "url": "https://www.tokyo-monorail.co.jp/tickets/value/img/img_yamanote_area.gif",
+          "kind": "公式地図・リンクのみ",
+          "language": "ja"
+        }
+      ],
+      "open_issues": [
+        "到着駅表は公式ページで参照可能。本文の駅例を全駅一覧として使用しない。"
+      ]
+    },
+    {
+      "pass_id": "tokyo_monorail_1day",
+      "name": "東京モノレール沿線お散歩1dayパス",
+      "document_path": "passes/tokyo_monorail_1day/document.md",
+      "language": "ja",
+      "source_languages": [
+        "ja"
+      ],
+      "retrieved_at": "2026-12-06",
+      "sections": [
+        {
+          "chunk_id": "tokyo_monorail_1day:01",
+          "heading": "価格・券種・日数",
+          "topic": "price_validity",
+          "evidence_type": "official_summary",
+          "source_ids": [
+            "S1"
+          ],
+          "candidate_retrieval": false,
+          "include_for_judgment": true
+        },
+        {
+          "chunk_id": "tokyo_monorail_1day:02",
+          "heading": "対象路線と他社への乗換",
+          "topic": "coverage",
+          "evidence_type": "official_summary",
+          "source_ids": [
+            "S1",
+            "S2"
+          ],
+          "candidate_retrieval": true,
+          "include_for_judgment": true
+        },
+        {
+          "chunk_id": "tokyo_monorail_1day:03",
+          "heading": "対象駅の検索補助",
+          "topic": "coverage",
+          "evidence_type": "official_summary",
+          "source_ids": [
+            "S2"
+          ],
+          "candidate_retrieval": true,
+          "include_for_judgment": true
+        },
+        {
+          "chunk_id": "tokyo_monorail_1day:04",
+          "heading": "利用可能日・購入・払戻し",
+          "topic": "validity",
+          "evidence_type": "official_summary",
+          "source_ids": [
+            "S1"
+          ],
+          "candidate_retrieval": false,
+          "include_for_judgment": true
+        }
+      ],
+      "sources": [
+        {
+          "id": "S1",
+          "title": "東京モノレール沿線お散歩1dayパス 商品条件",
+          "url": "https://www.tokyo-monorail.co.jp/tickets/value/ensenosanpo.html",
+          "kind": "公式商品案内",
+          "language": "ja"
+        },
+        {
+          "id": "S2",
+          "title": "東京モノレール 路線・駅案内",
+          "url": "https://www.tokyo-monorail.co.jp/guidance/",
+          "kind": "公式駅名補助資料",
+          "language": "ja"
+        },
+        {
+          "id": "M1",
+          "title": "全線エリア図",
+          "url": "https://www.tokyo-monorail.co.jp/tickets/value/img/img_ensenosanpo_area.gif",
+          "kind": "公式地図・リンクのみ",
+          "language": "ja"
+        }
+      ],
+      "open_issues": [
+        "「週末限定」は略称。実際の判定では祝日と指定期間も含める。"
+      ]
+    },
+    {
+      "pass_id": "greater_tokyo_pass",
+      "name": "Greater Tokyo Pass（鉄道・都営バス／デジタル）",
+      "document_path": "passes/greater_tokyo_pass/document.md",
+      "language": "ja",
+      "source_languages": [
+        "ja",
+        "en"
+      ],
+      "retrieved_at": "2026-12-06",
+      "sections": [
+        {
+          "chunk_id": "greater_tokyo_pass:01",
+          "heading": "価格・日数・1日の区切り",
+          "topic": "price_validity",
+          "evidence_type": "official_summary",
+          "source_ids": [
+            "S1",
+            "S3"
+          ],
+          "candidate_retrieval": false,
+          "include_for_judgment": true
+        },
+        {
+          "chunk_id": "greater_tokyo_pass:02",
+          "heading": "対象の鉄道・軌道事業者",
+          "topic": "coverage",
+          "evidence_type": "official_summary",
+          "source_ids": [
+            "S2",
+            "S4",
+            "S5"
+          ],
+          "candidate_retrieval": true,
+          "include_for_judgment": true
+        },
+        {
+          "chunk_id": "greater_tokyo_pass:03",
+          "heading": "成田スカイアクセス・北総線の区間例外",
+          "topic": "coverage_exceptions",
+          "evidence_type": "official_summary",
+          "source_ids": [
+            "S4",
+            "S5"
+          ],
+          "candidate_retrieval": true,
+          "include_for_judgment": true
+        },
+        {
+          "chunk_id": "greater_tokyo_pass:04",
+          "heading": "地下鉄などの検索補助名",
+          "topic": "coverage",
+          "evidence_type": "official_summary",
+          "source_ids": [
+            "S2",
+            "S6",
+            "S7"
+          ],
+          "candidate_retrieval": true,
+          "include_for_judgment": true
+        },
+        {
+          "chunk_id": "greater_tokyo_pass:05",
+          "heading": "利用回数・追加料金・範囲外",
+          "topic": "train_conditions",
+          "evidence_type": "official_summary",
+          "source_ids": [
+            "S1",
+            "S4"
+          ],
+          "candidate_retrieval": false,
+          "include_for_judgment": true
+        },
+        {
+          "chunk_id": "greater_tokyo_pass:06",
+          "heading": "利用資格・画面提示・グループ",
+          "topic": "eligibility",
+          "evidence_type": "official_summary",
+          "source_ids": [
+            "S1",
+            "S3",
+            "S4"
+          ],
+          "candidate_retrieval": false,
+          "include_for_judgment": true
+        },
+        {
+          "chunk_id": "greater_tokyo_pass:07",
+          "heading": "変更・払戻し・再発行",
+          "topic": "administration",
+          "evidence_type": "official_summary",
+          "source_ids": [
+            "S1",
+            "S3",
+            "S4"
+          ],
+          "candidate_retrieval": false,
+          "include_for_judgment": false
+        }
+      ],
+      "sources": [
+        {
+          "id": "S1",
+          "title": "Prices/Purchasing",
+          "url": "https://greater-tokyo-pass.jp/en/ticket/",
+          "kind": "公式商品案内",
+          "language": "en"
+        },
+        {
+          "id": "S2",
+          "title": "Valid Lines",
+          "url": "https://greater-tokyo-pass.jp/en/rosen/",
+          "kind": "公式適用範囲",
+          "language": "en"
+        },
+        {
+          "id": "S3",
+          "title": "西武鉄道 Greater Tokyo Pass（デジタル）取扱約款",
+          "url": "https://www.seiburailway.jp/file.jsp?railway%2Fticket%2Ffile%2Fyakkan19_2603greater-tokyo-pass_digital.pdf=",
+          "kind": "公式約款、2026-03-14現在",
+          "language": "ja"
+        },
+        {
+          "id": "S4",
+          "title": "ゆりかもめ デジタル企画乗車券の取扱方",
+          "url": "https://www.yurikamome.co.jp/d29284ac0946c4e620f660de5e58c9ab.pdf",
+          "kind": "公式日本語約款、2024-05-31制定",
+          "language": "ja"
+        },
+        {
+          "id": "S5",
+          "title": "Digital Greater Tokyo Pass Agreement",
+          "url": "https://greater-tokyo-pass.jp/en/agreement/",
+          "kind": "公式英語約款、2024-05-31施行表示",
+          "language": "en"
+        },
+        {
+          "id": "S6",
+          "title": "東京メトロ 路線一覧を含む公式案内",
+          "url": "https://www.tokyometro.jp/ticket/value/1day/index.html",
+          "kind": "公式路線補助資料",
+          "language": "ja"
+        },
+        {
+          "id": "S7",
+          "title": "都営地下鉄 4路線の事業案内",
+          "url": "https://www.kotsu.metro.tokyo.jp/about/service/subway.html",
+          "kind": "公式路線補助資料",
+          "language": "ja"
+        },
+        {
+          "id": "M1",
+          "title": "公式対象鉄道路線図 PDF",
+          "url": "https://greater-tokyo-pass.jp/assets/images/rosen/line.pdf",
+          "kind": "公式地図・リンクのみ",
+          "language": "en"
+        }
+      ],
+      "open_issues": [
+        "英語商品案内と日本語の加盟事業者約款を照合した日本語要約。英語原文を日本語公式原文として表示しない。",
+        "全加盟私鉄の個別line_cd対応・全駅リストは未作成。事業者名で候補検索し、区間条件を別途判定する。",
+        "京成の組織・路線名変更等を反映したCSVとの照合は未実施。古い路線図の表記を現在の全線一覧として固定しない。"
+      ]
+    }
+  ],
+  "corpus_revision": 2,
+  "updated_at": "2026-12-06",
+  "collection_policy": {
+    "purpose": "Retrieve candidate passes from route names and stations, then assess coverage and conditions against the original route.",
+    "sources": {
+      "primary": [
+        "official product pages",
+        "official transport terms",
+        "official coverage maps"
+      ],
+      "supplementary": "Official operator route/station guides for retrieval names; not independent proof of pass coverage.",
+      "tokyo_wide_input": "Also uses user-supplied official-page text and map image.",
+      "source_id_scope": "source_ids are local to each pass; resolve using pass_id and that pass sources."
+    },
+    "document_language": "ja",
+    "preserve_names": [
+      "operator",
+      "line",
+      "station",
+      "train"
+    ],
+    "required_information": [
+      "product version and prices by age",
+      "validity duration and consecutive-day rules",
+      "eligible operators, lines and station-to-station limits",
+      "excluded sections and through-service conditions",
+      "train, seat and reservation conditions",
+      "fare coverage versus additional charges",
+      "eligible dates, direction and usage count",
+      "passport and eligibility conditions"
+    ],
+    "date_policy": "retrieved_at is the source check date, not the effective date; preserve effective/version information when available. No automated refresh is implemented.",
+    "transformation": "Japanese paraphrase and topic-based restructuring; not a verbatim official archive. Some sections contain editorial explanations to prevent misinterpretation.",
+    "maps": "Transcribe only identifiable labels. Do not infer omitted stations, detailed boundaries or CSV line_cd mappings. Image files are not bundled.",
+    "uncertainty": "Record missing information in open_issues; insufficient evidence must remain unknown rather than automatically allowed or denied."
+  },
+  "embedding_policy": {
+    "status": "not_embedded",
+    "provider_intent": "OpenAI",
+    "model": null,
+    "dimensions": null,
+    "chunk_selection": "Match metadata sections.heading to Markdown level-2 headings. Do not embed every level-2 section indiscriminately.",
+    "chunk_unit": "One registered level-2 section, preserving its subordinate headings, tables, conditions and exceptions.",
+    "prefix": "パス名：{name}\n項目：{heading}\n\n{section_body}",
+    "oversize_policy": "Check the chosen model token limit before embedding. If needed, split by complete rule groups, retaining the applicable conditions, parent heading and source links; create traceable child chunk IDs.",
+    "candidate_filter": {
+      "candidate_retrieval": true
+    },
+    "payload_fields": [
+      "pass_id",
+      "chunk_id",
+      "heading",
+      "topic",
+      "evidence_type",
+      "source_ids",
+      "source_urls",
+      "retrieved_at",
+      "document_path"
+    ],
+    "exclude_from_search": [
+      "basic metadata",
+      "source list",
+      "editorial/open-issue sections"
+    ],
+    "scope_note": "These are intended ingestion rules. Token counting, embedding and retrieval have not been executed."
+  },
+  "retrieval_and_judgment_policy": {
+    "route_input": "Preserve the raw route A, including original line name, endpoints and service information.",
+    "candidate_queries": "Search both raw line names a1 and CSV-resolved candidates a2, union results and deduplicate by pass_id. Do not replace the actual route with a CSV candidate.",
+    "candidate_completeness": "Similarity scores identify relevant evidence, not applicability. Candidate recall is unmeasured and top-k retrieval does not guarantee all eligible passes.",
+    "judgment_input": "For the initial PoC provide each retrieved pass full document, separating source-based sections from editorial notes, plus the original route and known travel conditions.",
+    "section_flag_note": "include_for_judgment is advisory for later selective loading. Do not apply it blindly: some administration sections also contain eligibility information.",
+    "checker": "Compare claims with supporting evidence and search exclusions/limits. Checking only this summary is not independent verification against the official source.",
+    "provenance_limit": "Source URLs are linked per section; raw source snapshots and sentence/span-level mappings are not bundled.",
+    "cost": "Compare total itinerary cost, including pass price, uncovered fares and additional charges; do not rank by pass purchase price alone."
+  },
+  "validation": {
+    "pass_count": 8,
+    "registered_section_count": 44,
+    "structural_checks": [
+      "unique pass and chunk IDs",
+      "document paths",
+      "metadata equality",
+      "registered headings",
+      "source ID references",
+      "UTF-8 and JSON parsing",
+      "ZIP integrity"
+    ],
+    "not_performed": [
+      "embedding calls",
+      "retrieval recall evaluation",
+      "LLM judgment/checker evaluation",
+      "complete route/line mapping",
+      "exhaustive factual audit"
+    ]
+  }
+}

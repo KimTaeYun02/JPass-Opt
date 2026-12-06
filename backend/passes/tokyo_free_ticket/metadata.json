@@ -1,0 +1,116 @@
+{
+  "pass_id": "tokyo_free_ticket",
+  "name": "東京フリーきっぷ / Tokyo 1-Day Ticket",
+  "document_path": "passes/tokyo_free_ticket/document.md",
+  "language": "ja",
+  "source_languages": [
+    "ja"
+  ],
+  "retrieved_at": "2026-12-06",
+  "sections": [
+    {
+      "chunk_id": "tokyo_free_ticket:01",
+      "heading": "価格・有効期間",
+      "topic": "price_validity",
+      "evidence_type": "official_summary",
+      "source_ids": [
+        "S1",
+        "S2",
+        "S3"
+      ],
+      "candidate_retrieval": false,
+      "include_for_judgment": true
+    },
+    {
+      "chunk_id": "tokyo_free_ticket:02",
+      "heading": "JR・地下鉄・都営交通の対象範囲",
+      "topic": "coverage",
+      "evidence_type": "official_summary",
+      "source_ids": [
+        "S1",
+        "S2",
+        "S3"
+      ],
+      "candidate_retrieval": true,
+      "include_for_judgment": true
+    },
+    {
+      "chunk_id": "tokyo_free_ticket:03",
+      "heading": "検索補助用の地下鉄路線名",
+      "topic": "coverage",
+      "evidence_type": "official_summary",
+      "source_ids": [
+        "S1",
+        "S3",
+        "S4"
+      ],
+      "candidate_retrieval": true,
+      "include_for_judgment": true
+    },
+    {
+      "chunk_id": "tokyo_free_ticket:04",
+      "heading": "JRの運賃部分と列車料金の区別",
+      "topic": "coverage_exceptions",
+      "evidence_type": "official_summary",
+      "source_ids": [
+        "S2"
+      ],
+      "candidate_retrieval": true,
+      "include_for_judgment": true
+    },
+    {
+      "chunk_id": "tokyo_free_ticket:05",
+      "heading": "購入媒体・変更・払戻し",
+      "topic": "administration",
+      "evidence_type": "official_summary",
+      "source_ids": [
+        "S2",
+        "S3"
+      ],
+      "candidate_retrieval": false,
+      "include_for_judgment": false
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "東京フリーきっぷ 商品概要",
+      "url": "https://www.jreast.co.jp/multi/pass/tokyo_free.html",
+      "kind": "公式商品案内",
+      "language": "ja"
+    },
+    {
+      "id": "S2",
+      "title": "東京フリーきっぷ 詳細条件・利用表",
+      "url": "https://www.jreast.co.jp/tickets/info.aspx?GoodsCd=2487",
+      "kind": "公式商品案内",
+      "language": "ja"
+    },
+    {
+      "id": "S3",
+      "title": "東京メトロ 各種一日乗車券・東京フリーきっぷの節",
+      "url": "https://www.tokyometro.jp/ticket/value/1day/index.html",
+      "kind": "公式商品案内",
+      "language": "ja"
+    },
+    {
+      "id": "S4",
+      "title": "都営地下鉄 4路線の事業案内",
+      "url": "https://www.kotsu.metro.tokyo.jp/about/service/subway.html",
+      "kind": "公式路線補助資料",
+      "language": "ja"
+    },
+    {
+      "id": "M1",
+      "title": "東京フリーきっぷ フリーエリア図",
+      "url": "https://www.jreast.co.jp/tickets/mapimg/2487-1.gif",
+      "kind": "公式地図・リンクのみ",
+      "language": "ja"
+    }
+  ],
+  "open_issues": [
+    "東京23区内JRの駅別境界は本文から全列挙していない。全駅・全line_cd対応は未完成。",
+    "商品名は東京フリーきっぷとして対応させた。東京メトロ24時間券・Tokyo Subway Ticketとは別商品。",
+    "購入可否の駅別除外やPASMO種類別の細則は、この要約では全項目を転記していない。"
+  ]
+}

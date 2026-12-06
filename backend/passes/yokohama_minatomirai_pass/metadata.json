@@ -1,0 +1,93 @@
+{
+  "pass_id": "yokohama_minatomirai_pass",
+  "name": "ヨコハマ・みなとみらいパス",
+  "document_path": "passes/yokohama_minatomirai_pass/document.md",
+  "language": "ja",
+  "source_languages": [
+    "ja"
+  ],
+  "retrieved_at": "2026-12-06",
+  "sections": [
+    {
+      "chunk_id": "yokohama_minatomirai_pass:01",
+      "heading": "価格・有効期間",
+      "topic": "price_validity",
+      "evidence_type": "official_summary",
+      "source_ids": [
+        "S1",
+        "S2"
+      ],
+      "candidate_retrieval": false,
+      "include_for_judgment": true
+    },
+    {
+      "chunk_id": "yokohama_minatomirai_pass:02",
+      "heading": "JR区間とみなとみらい線の対象範囲",
+      "topic": "coverage",
+      "evidence_type": "official_summary",
+      "source_ids": [
+        "S1",
+        "S2",
+        "S3"
+      ],
+      "candidate_retrieval": true,
+      "include_for_judgment": true
+    },
+    {
+      "chunk_id": "yokohama_minatomirai_pass:03",
+      "heading": "列車料金・対象外区間・バス",
+      "topic": "coverage_exceptions",
+      "evidence_type": "official_summary",
+      "source_ids": [
+        "S1",
+        "S2"
+      ],
+      "candidate_retrieval": true,
+      "include_for_judgment": true
+    },
+    {
+      "chunk_id": "yokohama_minatomirai_pass:04",
+      "heading": "購入・利用資格・変更・払戻し",
+      "topic": "administration",
+      "evidence_type": "official_summary",
+      "source_ids": [
+        "S2"
+      ],
+      "candidate_retrieval": false,
+      "include_for_judgment": false
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "ヨコハマ・みなとみらいパス 商品概要",
+      "url": "https://www.jreast.co.jp/multi/pass/yokohama_minatomirai.html",
+      "kind": "公式商品案内",
+      "language": "ja"
+    },
+    {
+      "id": "S2",
+      "title": "ヨコハマ・みなとみらいパス 詳細条件・利用表",
+      "url": "https://www.jreast.co.jp/tickets/info.aspx?GoodsCd=2483",
+      "kind": "公式商品案内",
+      "language": "ja"
+    },
+    {
+      "id": "S3",
+      "title": "みなとみらい線 全駅時刻表入口",
+      "url": "https://www.mm21railway.co.jp/m/jikokuhyo/index.html",
+      "kind": "公式駅名補助資料",
+      "language": "ja"
+    },
+    {
+      "id": "M1",
+      "title": "ヨコハマ・みなとみらいパス エリア図",
+      "url": "https://www.jreast.co.jp/tickets/mapimg/2483-1.gif",
+      "kind": "公式地図・リンクのみ",
+      "language": "ja"
+    }
+  ],
+  "open_issues": [
+    "JR横浜～新杉田の途中駅一覧は未展開。両端とノ線だけで曖昧な経路を自動確定しない。"
+  ]
+}

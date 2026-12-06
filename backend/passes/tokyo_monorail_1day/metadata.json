@@ -1,0 +1,83 @@
+{
+  "pass_id": "tokyo_monorail_1day",
+  "name": "東京モノレール沿線お散歩1dayパス",
+  "document_path": "passes/tokyo_monorail_1day/document.md",
+  "language": "ja",
+  "source_languages": [
+    "ja"
+  ],
+  "retrieved_at": "2026-12-06",
+  "sections": [
+    {
+      "chunk_id": "tokyo_monorail_1day:01",
+      "heading": "価格・券種・日数",
+      "topic": "price_validity",
+      "evidence_type": "official_summary",
+      "source_ids": [
+        "S1"
+      ],
+      "candidate_retrieval": false,
+      "include_for_judgment": true
+    },
+    {
+      "chunk_id": "tokyo_monorail_1day:02",
+      "heading": "対象路線と他社への乗換",
+      "topic": "coverage",
+      "evidence_type": "official_summary",
+      "source_ids": [
+        "S1",
+        "S2"
+      ],
+      "candidate_retrieval": true,
+      "include_for_judgment": true
+    },
+    {
+      "chunk_id": "tokyo_monorail_1day:03",
+      "heading": "対象駅の検索補助",
+      "topic": "coverage",
+      "evidence_type": "official_summary",
+      "source_ids": [
+        "S2"
+      ],
+      "candidate_retrieval": true,
+      "include_for_judgment": true
+    },
+    {
+      "chunk_id": "tokyo_monorail_1day:04",
+      "heading": "利用可能日・購入・払戻し",
+      "topic": "validity",
+      "evidence_type": "official_summary",
+      "source_ids": [
+        "S1"
+      ],
+      "candidate_retrieval": false,
+      "include_for_judgment": true
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "東京モノレール沿線お散歩1dayパス 商品条件",
+      "url": "https://www.tokyo-monorail.co.jp/tickets/value/ensenosanpo.html",
+      "kind": "公式商品案内",
+      "language": "ja"
+    },
+    {
+      "id": "S2",
+      "title": "東京モノレール 路線・駅案内",
+      "url": "https://www.tokyo-monorail.co.jp/guidance/",
+      "kind": "公式駅名補助資料",
+      "language": "ja"
+    },
+    {
+      "id": "M1",
+      "title": "全線エリア図",
+      "url": "https://www.tokyo-monorail.co.jp/tickets/value/img/img_ensenosanpo_area.gif",
+      "kind": "公式地図・リンクのみ",
+      "language": "ja"
+    }
+  ],
+  "open_issues": [
+    "「週末限定」は略称。実際の判定では祝日と指定期間も含める。"
+  ]
+}
