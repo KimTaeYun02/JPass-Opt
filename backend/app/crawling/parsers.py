@@ -2,6 +2,17 @@ import re
 import unicodedata
 
 
+def parse_clock_minutes(text: str) -> int | None:
+    """화면에 표시된 시각을 자정부터의 분으로 변환한다."""
+    match = re.search(
+        r"(?<!\d)([01]?\d|2[0-3]):([0-5]\d)(?!\d)",
+        unicodedata.normalize("NFKC", text),
+    )
+    if match is None:
+        return None
+    return int(match[1]) * 60 + int(match[2])
+
+
 def parse_duration(text: str) -> int | None:
     """일본어 소요시간을 분으로 변환한다. 인식할 수 없으면 None."""
     text = unicodedata.normalize("NFKC", text).split("(")[0]
