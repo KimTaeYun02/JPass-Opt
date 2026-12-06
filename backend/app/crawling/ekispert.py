@@ -1,3 +1,4 @@
+import re
 from datetime import datetime
 from pathlib import Path
 from typing import TypedDict
@@ -8,7 +9,7 @@ from playwright.async_api import Error as PlaywrightError
 from playwright.async_api import Locator, Page
 from playwright.async_api import TimeoutError as PlaywrightTimeoutError
 
-from app.crawling.parsers import parse_duration, parse_fee
+from app.crawling.parsers import parse_clock_minutes, parse_duration, parse_fee
 from app.errors import (
     ProviderError,
     ProviderResponseError,
@@ -75,14 +76,24 @@ async def take_screenshot(
 
 
 async def enter_station(field: Locator, station: str) -> None:
+    exact_name = re.compile(rf"^\s*{re.escape(station)}[\s\u200b]*$")
+    option = field.page.get_by_test_id("auto-complete-option").filter(
+        has_text=exact_name
+    )
     await field.click()
-    await field.press("ControlOrMeta+A")
-    await field.press("Backspace")
-    # 한 글자씩 입력
-    await field.press_sequentially(station, delay=150)
-    await field.page.wait_for_timeout(1500)
-    await field.press("Enter")
-    await field.page.wait_for_timeout(1000)
+    await field.fill(station)
+    try:
+        try:
+            await option.click(timeout=4000)
+        except PlaywrightTimeoutError:
+            # Hydration can reset text entered in the server-rendered field.
+            if await field.input_value() != station:
+                await field.fill(station)
+            await option.click(timeout=6000)
+    except PlaywrightTimeoutError as exc:
+        raise ProviderResponseError(
+            f"Ekispert 자동완성에서 역을 확인할 수 없습니다: {station}"
+        ) from exc
 
 
 async def search_route(
@@ -166,15 +177,30 @@ async def extract_line(element: Locator) -> str | None:
 async def extract_course(section: Locator) -> RouteCandidate:
     """경로 하나의 소요시간, 운임, 역과 이동 노선을 추출한다."""
     await section.wait_for(state="visible")
-    time_text = await section.locator(
-        '[data-testid="course-detail-header-total-time"]'
-    ).first.inner_text()
-    fee_text = await section.locator(
-        '[data-testid="course-detail-header-one-way-price"]'
-    ).first.inner_text()
-    elements = section.locator('[data-testid="course-detail-body"]').locator(
+    time_field = section.get_by_test_id("course-detail-header-total-time").first
+    minutes = (
+        parse_duration(await time_field.inner_text()) if await time_field.count() else None
+    )
+    price = section.get_by_test_id("course-detail-header-one-way-price").first
+    # The current header puts the amount next to the marked label.
+    fee = None
+    if await price.count():
+        fee = parse_fee(await price.inner_text())
+        if fee is None:
+            fee = parse_fee(await price.evaluate("label => label.parentElement.innerText"))
+    body = section.get_by_test_id("course-detail-body")
+    elements = body.locator(
         '[data-testid="course-detail-point"], [data-testid="course-detail-line"]'
     )
+    if minutes is None:
+        points = body.get_by_test_id("course-detail-point")
+        departure = points.first.get_by_test_id("course-detail-point-departure-time")
+        arrival = points.last.get_by_test_id("course-detail-point-arrival-time")
+        if await departure.count() == 1 and await arrival.count() == 1:
+            start = parse_clock_minutes(await departure.inner_text())
+            end = parse_clock_minutes(await arrival.inner_text())
+            if start is not None and end is not None:
+                minutes = (end - start) % (24 * 60)
 
     route: list[RoutePoint] = []
     line_count = 0
@@ -195,8 +221,8 @@ async def extract_course(section: Locator) -> RouteCandidate:
     if line_count != max(0, len(route) - 1):
         print("WARNING: 역과 이동 구간 개수가 일치하지 않습니다.")
     return {
-        "time": parse_duration(time_text),
-        "fee": parse_fee(fee_text),
+        "time": minutes,
+        "fee": fee,
         "route": route,
     }
 
