@@ -31,6 +31,7 @@ class DayInput(BaseModel):
 class RouteRequest(BaseModel):
     startDate: date
     dayCount: int = Field(ge=1, strict=True)
+    travelerAge: int | None = Field(default=None, ge=0, le=120, strict=True)
     days: list[DayInput]
 
     @field_validator("startDate", mode="before")
@@ -77,6 +78,7 @@ class TransportStep(BaseModel):
     fromStation: Station
     toStation: Station
     line: str
+    fare: int | None = Field(default=None, ge=0)
 
 
 class Leg(BaseModel):

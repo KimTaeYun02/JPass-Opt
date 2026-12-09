@@ -248,7 +248,7 @@ app/
 │   └── nearby_ranking.py      # dedent로 정리한 주변 장소 순위 선정 프롬프트
 ├── clients/                   # Google Places·HeartRails 외부 API 호출
 ├── llm/                       # 기존 Gemini·GPT 호출 래퍼
-├── crawling/                  # Ekispert 경로 크롤링
+├── crawling/                  # Google Maps·Ekispert 경로 크롤링
 └── optimizer/                 # 이동 시간·요금을 이용한 방문 순서 최적화
 ```
 
@@ -257,9 +257,9 @@ flowchart TD
     A[프론트의 POST JSON] --> B[FastAPI router와 Pydantic 입력 검증]
     B --> C[route_service.optimize_route]
     C --> D[HeartRails: 관광지 근처 역 조회]
-    D --> E[Ekispert: 역 간 경로와 시간·요금 조회]
+    D --> E[Google Maps 우선 조회, 실패 시 Ekispert]
     E --> F[optimizer: 방문 순서 계산]
-    F --> G[환승역 좌표 조회와 응답 조립]
+    F --> G[환승역 좌표와 노선별 운임을 응답에 포함]
     G --> H[Pydantic 응답 모델]
     H --> I[HTTP 응답 JSON]
 ```

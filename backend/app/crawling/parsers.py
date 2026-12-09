@@ -19,3 +19,14 @@ def parse_fee(text: str) -> int | None:
     text = unicodedata.normalize("NFKC", text)
     match = re.search(r"([\d,]+)\s*円", text)
     return int(match.group(1).replace(",", "")) if match else None
+
+
+def parse_clock_minutes(text: str) -> int | None:
+    """화면에 표시된 시각을 자정부터의 분으로 변환한다."""
+    match = re.search(
+        r"(?<!\d)([01]?\d|2[0-3]):([0-5]\d)(?!\d)",
+        unicodedata.normalize("NFKC", text),
+    )
+    if match is None:
+        return None
+    return int(match[1]) * 60 + int(match[2])

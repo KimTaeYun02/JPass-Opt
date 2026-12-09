@@ -680,6 +680,19 @@
       },
       "RouteRequest": {
         "properties": {
+          "travelerAge": {
+            "anyOf": [
+              {
+                "maximum": 120,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Travelerage"
+          },
           "startDate": {
             "type": "string",
             "format": "date",
@@ -915,6 +928,18 @@
       },
       "TransportStep": {
         "properties": {
+          "fare": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fare"
+          },
           "fromStation": {
             "$ref": "#/components/schemas/Station"
           },

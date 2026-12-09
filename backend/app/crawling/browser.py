@@ -5,7 +5,9 @@ from playwright.async_api import Page, async_playwright
 
 
 @asynccontextmanager
-async def browser_page(*, headless: bool = False) -> AsyncIterator[Page]:
+async def browser_page(
+    *, headless: bool = False, locale: str = "ko-KR"
+) -> AsyncIterator[Page]:
     """페이지를 제공하고, 사용이 끝나면 브라우저를 종료한다."""
     async with async_playwright() as playwright:
         browser = await playwright.chromium.launch(
@@ -22,7 +24,7 @@ async def browser_page(*, headless: bool = False) -> AsyncIterator[Page]:
             page = await browser.new_page(
                 viewport={"width": 1920, "height": 1080},
                 screen={"width": 1920, "height": 1080},
-                locale="ko-KR",
+                locale=locale,
                 timezone_id="Asia/Seoul",
             )
             yield page
