@@ -3,7 +3,7 @@ import type { DemoPlace, DemoResult, Draft, RouteStation, Tag, TransportStep, Tr
 
 // Contract: Notion API 스키마 확정 / input-output docs, read 2026-10-27.
 export type Location = { lat: number; lng: number };
-export type RouteRequest = { startDate: string; dayCount: number; includeAccessWalking?: true; days: { dayIndex: number; dailyStartTime: string; places: { name: string; googlePlaceId: string; location: Location }[] }[] };
+export type RouteRequest = { startDate: string; dayCount: number; travelerAge?: number; includeAccessWalking?: true; days: { dayIndex: number; dailyStartTime: string; places: { name: string; googlePlaceId: string; location: Location }[] }[] };
 export type NearbyRequest = { travelTypes: Tag[]; userRequest: string; stations: { name?: string; stationId?: string; line?: string; location: Location }[]; placeCount: number; radius: number };
 export type PlaceSearch = { places: DemoPlace[]; clarification: string | null; warnings?: string[]; notice?: string };
 export type StationResolveRequest = { days: { dayIndex: number; places: { googlePlaceId: string; location: Location }[] }[] };
@@ -41,7 +41,7 @@ export function formatJapanTime(iso: string, date: string): string {
 export function buildRouteRequest(draft: Draft): RouteRequest {
   const errors = validateDraft(draft);
   if (errors.length) throw new TravelApiError(errors[0]);
-  return { startDate: draft.startDate, dayCount: draft.dayCount, ...(draft.includeAccessWalking ? { includeAccessWalking: true as const } : {}), days: draft.days.slice(0, draft.dayCount).map((day, index) => ({
+  return { startDate: draft.startDate, dayCount: draft.dayCount, ...(draft.travelerAge === undefined ? {} : { travelerAge: draft.travelerAge }), ...(draft.includeAccessWalking ? { includeAccessWalking: true as const } : {}), days: draft.days.slice(0, draft.dayCount).map((day, index) => ({
     dayIndex: index + 1, dailyStartTime: day.startTime, places: day.placeIds.map((id) => {
       const place = placeById(id);
       if (!place.googlePlaceId?.trim() || id.startsWith('demo-')) throw new TravelApiError(`${place.name}: 실제 장소 검색 결과를 선택해 주세요.`);
@@ -82,7 +82,9 @@ export function parseRouteResponse(value: unknown, snapshot: Draft): DemoResult 
       const from = visitIds.get(str(leg.fromVisitId)), to = visitIds.get(str(leg.toVisitId));
       if (from !== order[i] || to !== order[i + 1]) invalid();
       const route: TransportStep[] = list(leg.route).map((value) => {
-        const step = obj(value); return { fromStation: station(step.fromStation), toStation: station(step.toStation), line: str(step.line) };
+        const step = obj(value);
+        const fare = step.fare === null || step.fare === undefined ? step.fare : count(step.fare);
+        return { fromStation: station(step.fromStation), toStation: station(step.toStation), line: str(step.line), ...(fare === undefined ? {} : { fare }) };
       });
       const segments = accessWalking ? list(leg.segments).map(parseTravelSegment) : undefined;
       if (segments) {

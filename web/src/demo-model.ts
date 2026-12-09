@@ -28,9 +28,9 @@ export const PLACES: DemoPlace[] = [
   { id: 'demo-park', name: '마루야마 공원', area: '기온', station: '기온시조역', lat: 35.0034, lng: 135.7803, tags: ['nature', 'relaxation'], rank: 11 },
 ];
 export type DemoDay = { placeIds: string[]; startTime: string; searchQuery?: string };
-export type Draft = { startDate: string; dayCount: number; days: DemoDay[]; tags: Tag[]; request: string; revision: number; includeAccessWalking?: boolean };
+export type Draft = { startDate: string; dayCount: number; days: DemoDay[]; tags: Tag[]; request: string; revision: number; includeAccessWalking?: boolean; travelerAge?: number };
 export type RouteStation = { name: string; location: { lat: number; lng: number }; line?: string };
-export type TransportStep = { fromStation: RouteStation; toStation: RouteStation; line: string };
+export type TransportStep = { fromStation: RouteStation; toStation: RouteStation; line: string; fare?: number | null };
 export type TravelPoint = { kind: 'place' | 'station'; name: string; location: { lat: number; lng: number } };
 export type TravelSegment = { fromPoint: TravelPoint; toPoint: TravelPoint; mode: 'walking' | 'transit'; durationMinutes: number; distanceMeters: number | null; path: { lat: number; lng: number }[] | null };
 export type DemoLeg = { from: string; to: string; minutes: number; fare: number; line: string; route?: TransportStep[]; departureAt?: string; arrivalAt?: string; segments?: TravelSegment[] };
@@ -101,8 +101,13 @@ export function isTravelDate(value: string): boolean {
 export function isTravelTime(value: string): boolean {
   return /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value);
 }
+export const TRAVELER_AGE_ERROR = '만 나이는 0~120세 사이의 정수로 입력해 주세요.';
+export function isTravelerAge(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 120;
+}
 export function validateDraft(draft: Draft, allowEmptyDays = false): string[] {
   const errors: string[] = [];
+  if (draft.travelerAge !== undefined && !isTravelerAge(draft.travelerAge)) errors.push(TRAVELER_AGE_ERROR);
   if (!isTravelDate(draft.startDate)) errors.push('여행 시작일을 확인해 주세요.');
   if (!Number.isInteger(draft.dayCount) || draft.dayCount < 1 || draft.dayCount > 7 || draft.days.length < draft.dayCount) errors.push('여행 일수를 확인해 주세요.');
   draft.days.slice(0, draft.dayCount).forEach((day, index) => {

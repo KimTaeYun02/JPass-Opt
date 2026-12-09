@@ -13,7 +13,7 @@ test('API draft files restore selected place records and hidden days without a s
   const place = { id: 'google:test-persisted', googlePlaceId: 'test-persisted', name: '한글 장소', area: '교토', station: '교토역', lat: 35, lng: 135, rank: 0, tags: ['culture'], address: '교토부', primaryType: 'museum' };
   registerPlaces([place]);
   const withPlace = addPlace(emptyDraft(), 1, place.id);
-  const draft = { ...setDayCount(withPlace, 1), startDate: '', request: '조용한 곳', includeAccessWalking: true };
+  const draft = { ...setDayCount(withPlace, 1), startDate: '', request: '조용한 곳', travelerAge: 0, includeAccessWalking: true };
   draft.days[1].startTime = '';
   draft.days[1].searchQuery = '박물관';
   const text = writeDraftFile(draft, 'api');
@@ -26,6 +26,8 @@ test('API draft files restore selected place records and hidden days without a s
   assert.equal(restored.state().draft.startDate, '');
   assert.equal(restored.state().draft.request, '조용한 곳');
   assert.equal(restored.state().draft.includeAccessWalking, true);
+  assert.equal(restored.state().draft.travelerAge, 0);
+  assert.match(restored.markup(), /id="traveler-age"[^>]*value="0"/);
   restored.change('day-count', '2');
   restored.click('day', { day: '1' });
   assert.match(restored.markup(), /한글 장소/);

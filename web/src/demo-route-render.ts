@@ -8,20 +8,28 @@ const yen = (value: number): string => `¥${value.toLocaleString('ja-JP')}`;
 const stationName = (station: string | undefined): string => station && station !== '경로 계산 후 확인' ? station : '역 정보 미제공';
 const sameStation = (a: RouteStation | undefined, b: RouteStation | undefined): boolean => !!a && !!b && a.name === b.name && a.location.lat === b.location.lat && a.location.lng === b.location.lng;
 
+function renderTransportSteps(steps: NonNullable<DemoLeg['route']>): string {
+  return `<ol class="route-steps" aria-label="이용 역과 노선 순서">${steps.map((step) => {
+    const mode = step.line === '도보' ? '도보' : '노선 이동';
+    const fare = step.fare == null ? '운임 미확인' : yen(step.fare);
+    return `<li class="route-step"><span class="route-mode${mode === '도보' ? ' walking' : ''}">${mode}</span><div><strong>${html(step.line)}${step.fare === undefined ? '' : ' · ' + fare}</strong><p>${html(step.fromStation.name)} → ${html(step.toStation.name)}</p></div></li>`;
+  }).join('')}</ol>`;
+}
+
 function renderLeg(leg: DemoLeg, day: RouteDay, view: RouteView): string {
   const from = view.place(leg.from), to = view.place(leg.to);
   const key = JSON.stringify([view.dayIndex, leg.from, leg.to]);
   const legDetails = `data-route-detail="${html(key)}" ${view.openLegs?.has(key) ? 'open' : ''}`;
   if (day.accessWalking && leg.segments) {
     const mode = leg.segments.every(({ mode }) => mode === 'walking') ? '도보' : '관광지 간 이동';
-    return `<section class="route-journey" aria-label="${html(from.name)}에서 ${html(to.name)}까지 이동"><details class="route-transit" ${legDetails}><summary class="leg-head"><span class="leg-summary-label">${mode}</span><strong>${leg.minutes}분 <span>· ${yen(leg.fare)}</span></strong></summary><ol class="route-steps" aria-label="관광지 사이 이동 순서">${leg.segments.map((segment) => `<li class="route-step"><span class="route-mode${segment.mode === 'walking' ? ' walking' : ''}">${segment.mode === 'walking' ? '도보' : '노선 이동'}</span><div><strong>${segment.durationMinutes}분${segment.distanceMeters !== null ? ` · ${segment.distanceMeters.toLocaleString('ko-KR')}m` : ''}</strong><p>${html(segment.fromPoint.name)} → ${html(segment.toPoint.name)}</p>${segment.mode === 'transit' ? `<ol class="route-steps" aria-label="이용 역과 노선 순서">${(leg.route ?? []).map((step) => `<li class="route-step"><span class="route-mode${step.line === '도보' ? ' walking' : ''}">${step.line === '도보' ? '도보' : '노선 이동'}</span><div><strong>${html(step.line)}</strong><p>${html(step.fromStation.name)} → ${html(step.toStation.name)}</p></div></li>`).join('')}</ol>` : ''}</div></li>`).join('')}</ol></details></section>`;
+    return `<section class="route-journey" aria-label="${html(from.name)}에서 ${html(to.name)}까지 이동"><details class="route-transit" ${legDetails}><summary class="leg-head"><span class="leg-summary-label">${mode}</span><strong>${leg.minutes}분 <span>· ${yen(leg.fare)}</span></strong></summary><ol class="route-steps" aria-label="관광지 사이 이동 순서">${leg.segments.map((segment) => `<li class="route-step"><span class="route-mode${segment.mode === 'walking' ? ' walking' : ''}">${segment.mode === 'walking' ? '도보' : '노선 이동'}</span><div><strong>${segment.durationMinutes}분${segment.distanceMeters !== null ? ` · ${segment.distanceMeters.toLocaleString('ko-KR')}m` : ''}</strong><p>${html(segment.fromPoint.name)} → ${html(segment.toPoint.name)}</p>${segment.mode === 'transit' ? renderTransportSteps(leg.route ?? []) : ''}</div></li>`).join('')}</ol></details></section>`;
   }
   const fromStation = stationName(day.stations?.[leg.from]?.name ?? from.station);
   const toStation = stationName(day.stations?.[leg.to]?.name ?? to.station);
   const steps = leg.route ?? [];
   const shared = !steps.length && sameStation(day.stations?.[leg.from], day.stations?.[leg.to]);
   const inconsistent = shared && (leg.minutes !== 0 || leg.fare !== 0);
-  const detail = steps.length ? `<ol class="route-steps" aria-label="이용 역과 노선 순서">${steps.map((step) => `<li class="route-step"><span class="route-mode${step.line === '도보' ? ' walking' : ''}">${step.line === '도보' ? '도보' : '노선 이동'}</span><div><strong>${html(step.line)}</strong><p>${html(step.fromStation.name)} → ${html(step.toStation.name)}</p></div></li>`).join('')}</ol>`
+  const detail = steps.length ? renderTransportSteps(steps)
     : `<p class="route-unavailable">${inconsistent ? '같은 역으로 조회됐지만 이동 시간·요금이 있어 경로 확인이 필요해요.' : shared ? '두 장소의 이용 역이 같아요. 장소 사이 실제 이동은 별도로 확인해 주세요.' : view.live ? '상세 이동 경로가 제공되지 않았어요.' : `${html(leg.line)} · 실제 이용 역·노선은 API 연결 후 확인할 수 있어요.`}</p>`;
   return `<section class="route-journey" aria-label="${html(from.name)}에서 ${html(to.name)}까지 이동">
     <details class="route-transit" ${legDetails}>

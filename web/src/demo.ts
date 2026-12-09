@@ -1,6 +1,6 @@
 import './demo.css';
 import './demo-reference.css';
-import { TAGS, addPlace, addPlaces, canApplyResult, computeExample, dateAt, emptyDraft, initialDraft, initialRecommendations, placeById, recommendations, registerPlaces, removePlace, searchPlaces, setDayCount, validateDraft } from './demo-model';
+import { TAGS, TRAVELER_AGE_ERROR, addPlace, addPlaces, canApplyResult, computeExample, dateAt, emptyDraft, initialDraft, initialRecommendations, placeById, recommendations, registerPlaces, removePlace, searchPlaces, setDayCount, isTravelerAge, validateDraft } from './demo-model';
 import { createTravelApi, nearbyRouteStations, searchBiasForRouteLeg } from './demo-api';
 import { MAX_DRAFT_FILE_BYTES, readDraftFile, writeDraftFile } from './demo-draft-file';
 import { renderRouteDay } from './demo-route-render';
@@ -120,6 +120,7 @@ function updateDraft(next: Draft): void {
   saveDraft();
 }
 function exportDraft(): void {
+  if (!reportTravelerAgeValidity()) return;
   const text = writeDraftFile(draft, draftMode);
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
   const link = document.createElement('a');
@@ -210,7 +211,7 @@ function inputPanel(): string {
   const day = draft.days[activeDay]!;
   const hiddenCount = draft.days.slice(draft.dayCount).reduce((sum, item) => sum + item.placeIds.length, 0);
   const optionsOpen = app.querySelector<HTMLDetailsElement>('#input-options')?.open;
-  return `<div class="trip-fields"><label>여행 시작일<input type="date" id="start-date" value="${html(draft.startDate)}" /></label><label>여행 일수<select id="day-count" aria-label="여행 일수">${Array.from({ length: 7 }, (_, i) => `<option value="${i + 1}" ${draft.dayCount === i + 1 ? 'selected' : ''}>${i + 1}일</option>`).join('')}</select></label></div>
+  return `<div class="trip-fields"><label>여행 시작일<input type="date" id="start-date" value="${html(draft.startDate)}" /></label><label>여행 일수<select id="day-count" aria-label="여행 일수">${Array.from({ length: 7 }, (_, i) => `<option value="${i + 1}" ${draft.dayCount === i + 1 ? 'selected' : ''}>${i + 1}일</option>`).join('')}</select></label><label>여행 시작일 기준 만 나이 (선택)<input type="number" id="traveler-age" min="0" max="120" step="1" inputmode="numeric" value="${draft.travelerAge ?? ''}" /></label></div>
     ${hiddenCount ? `<p class="preserved">기간 밖 장소 ${hiddenCount}곳을 보관했어요. 여행 일수를 늘리면 복구돼요.</p>` : ''}
     <div class="section-rule"></div><div class="day-tabs" aria-label="방문 일차">${dayButtons()}</div>
     <div class="places-heading"><h2>이날 들를 곳 <span>${day.placeIds.length}/8</span></h2></div>
@@ -281,7 +282,16 @@ function refreshQueryCandidates(): void {
   if (selected && !draft.days[activeDay]!.placeIds.includes(selected)) { selected = undefined; app.querySelector('.map-place-card')?.remove(); }
   mapController?.update(mapView());
 }
+function reportTravelerAgeValidity(): boolean {
+  const input = app.querySelector<HTMLInputElement>('#traveler-age');
+  if (!input) return true;
+  const invalid = input.validity.badInput || (input.value !== '' && !isTravelerAge(input.valueAsNumber));
+  input.setCustomValidity(invalid ? TRAVELER_AGE_ERROR : '');
+  return input.reportValidity();
+}
+
 function enterChoose(): boolean {
+  if (!reportTravelerAgeValidity()) return false;
   const errors = validateDraft(draft, true);
   if (errors.length) { notify(errors[0]!); return false; }
   view = 'choose'; selected = undefined;
@@ -741,6 +751,17 @@ app.addEventListener('change', (event) => {
   const field = event.target as HTMLInputElement;
   if (apiMode && ['start-date', 'day-count', 'start-time'].includes(field.id)) invalidateRecommendations();
   if (field.id === 'start-date') updateDraft({ ...draft, startDate: field.value, revision: draft.revision + 1 });
+  else if (field.id === 'traveler-age' && field instanceof HTMLInputElement) {
+    field.setCustomValidity('');
+    const age = field.valueAsNumber;
+    if (field.validity.badInput || (field.value !== '' && !isTravelerAge(age))) return;
+    const travelerAge = field.value === '' ? undefined : age;
+    if (travelerAge === draft.travelerAge) return;
+    updateDraft({ ...draft, travelerAge, revision: draft.revision + 1 });
+    app.querySelector('[data-action="new-draft"]')?.toggleAttribute('disabled', !canResetDraft());
+    // Keep the focused input and any button that triggered its change event connected.
+    return;
+  }
   else if (field.id === 'day-count') { updateDraft(setDayCount(draft, Number(field.value))); closeLegNearby(); activeDay = Math.min(activeDay, draft.dayCount - 1); selected = undefined; }
   else if (field.id === 'start-time') updateDraft({ ...draft, revision: draft.revision + 1, days: draft.days.map((day, index) => index === activeDay ? { ...day, startTime: field.value } : day) });
   else if (field.id === 'include-walking') updateDraft({ ...draft, includeAccessWalking: field.checked, revision: draft.revision + 1 });

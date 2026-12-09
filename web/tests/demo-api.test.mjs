@@ -36,6 +36,19 @@ test('server order/arrival/fare/steps survive duplicate names and same-station a
   assert.equal(formatJapanTime('2026-11-10T15:12:00Z', '2026-11-10'), '+1일 00:12');
   assert.equal(formatJapanTime('2026-11-09T14:12:00Z', '2026-11-10'), '-1일 23:12');
 });
+test('traveler age and step fares preserve zero, unknown, and legacy inputs', () => {
+  const draft = draftWithPlaces();
+  assert.equal(buildRouteRequest({ ...draft, travelerAge: 0 }).travelerAge, 0);
+  assert.throws(() => buildRouteRequest({ ...draft, travelerAge: 121 }), /만 나이/);
+  const raw = routeResponse(draft);
+  assert.equal(parseRouteResponse(raw, draft).days[0].legs[0].route[0].fare, undefined);
+  for (const fare of [0, 160, null]) {
+    raw.days[0].legs[0].route[0].fare = fare;
+    assert.equal(parseRouteResponse(raw, draft).days[0].legs[0].route[0].fare, fare);
+  }
+  raw.days[0].legs[0].route[0].fare = -1;
+  assert.throws(() => parseRouteResponse(raw, draft));
+});
 const station = { name: 'same station', location: { lat: 35, lng: 139 } };
 test('nearby compatibility adapter accepts both documented inner object and results wrapper, dedupes IDs', () => {
   const group = { station, radius: 1000, requestedCount: 3, returnedCount: 1, recommendedPlaces: [{ googlePlaceId: 'ChIJnearby', name: 'nearby', location: { lat: 35, lng: 139 }, searchTags: ['culture'], distanceMeters: 222 }] };
