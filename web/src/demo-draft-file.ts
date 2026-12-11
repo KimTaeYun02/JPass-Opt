@@ -53,9 +53,10 @@ export function readDraftFile(text: string, mode: DraftMode): { draft: Draft; pl
 
   const row = record(file.draft);
   const startDate = string(row.startDate);
-  const { dayCount, includeAccessWalking, travelerAge } = row;
+  const { dayCount, includeAccessWalking, travelerAge, tripSetupComplete } = row;
   const days = array(row.days).map(readDay);
   if (startDate && !isTravelDate(startDate)) return invalid();
+  if (tripSetupComplete !== undefined && typeof tripSetupComplete !== 'boolean') return invalid();
   if (travelerAge !== undefined && !isTravelerAge(travelerAge)) return invalid();
   if (typeof dayCount !== 'number' || !Number.isInteger(dayCount) || dayCount < 1 || dayCount > 7 || days.length < dayCount || days.length > 7) return invalid();
   if (typeof includeAccessWalking !== 'boolean' || (mode === 'example' && includeAccessWalking)) return invalid();
@@ -71,18 +72,18 @@ export function readDraftFile(text: string, mode: DraftMode): { draft: Draft; pl
   }
   const tags = readTags(row.tags);
   if (new Set(tags).size !== tags.length) return invalid();
-  return { draft: { startDate, dayCount, days, tags, request: string(row.request), includeAccessWalking, ...(travelerAge === undefined ? {} : { travelerAge }), revision: 0 }, places };
+  return { draft: { startDate, dayCount, days, tags, request: string(row.request), includeAccessWalking, ...(travelerAge === undefined ? {} : { travelerAge }), ...(tripSetupComplete === undefined ? {} : { tripSetupComplete: tripSetupComplete && !!startDate }), revision: 0 }, places };
 }
 
 export function writeDraftFile(draft: Draft, mode: DraftMode): string {
-  const { startDate, dayCount, tags, request, includeAccessWalking, travelerAge } = draft;
+  const { startDate, dayCount, tags, request, includeAccessWalking, travelerAge, tripSetupComplete } = draft;
   if (startDate && !isTravelDate(startDate)) throw new Error('여행 시작일을 확인해 주세요.');
   const days = draft.days.map(({ placeIds, startTime, searchQuery }) => ({ placeIds, startTime, searchQuery }));
   const places = mode === 'example' ? [] : [...new Set(days.flatMap((day) => day.placeIds))].map((id) => {
     const { googlePlaceId, name, area, station, lat, lng, tags, address, primaryType } = placeById(id);
     return { id, googlePlaceId, name, area, station, lat, lng, tags, address, primaryType };
   });
-  const text = JSON.stringify({ version: 1, mode, draft: { startDate, dayCount, days, tags, request, travelerAge, includeAccessWalking: includeAccessWalking === true }, places });
+  const text = JSON.stringify({ version: 1, mode, draft: { startDate, dayCount, days, tags, request, travelerAge, tripSetupComplete, includeAccessWalking: includeAccessWalking === true }, places });
   if (new TextEncoder().encode(text).byteLength > MAX_DRAFT_FILE_BYTES) throw new Error('여행 초안이 1MB를 넘어요. 입력 내용을 줄인 뒤 다시 시도해 주세요.');
   return text;
 }

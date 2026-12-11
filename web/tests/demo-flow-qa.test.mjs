@@ -171,9 +171,9 @@ test('empty days and cleared date/time block calculation without an API call', a
   h.click('continue'); h.click('calculate');
   assert.match(h.message(), /1일차/);
   assert.equal(calls.length, 0);
-  h.click('view', { view: 'input' }); h.change('start-date', ''); h.click('continue');
+  h.click('view', { view: 'input' }); h.click('edit-trip-basics'); h.change('start-date', ''); h.click('finish-trip-basics');
   assert.equal(h.state().view, 'input'); assert.match(h.message(), /시작일/);
-  h.change('start-date', '2026-11-10'); h.change('start-time', ''); h.click('continue');
+  h.change('start-date', '2026-11-10'); h.click('finish-trip-basics'); h.change('start-time', ''); h.click('continue');
   assert.equal(h.state().view, 'input'); assert.match(h.message(), /출발 시각/);
 });
 

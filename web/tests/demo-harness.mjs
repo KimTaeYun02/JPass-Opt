@@ -13,7 +13,7 @@ const require = createRequire(new URL('../package.json', import.meta.url));
 const ts = require('typescript');
 const source = readFileSync(new URL('../src/demo.ts', import.meta.url), 'utf8').replace(/^import .*;\r?\n/gm, '');
 const script = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None } }).outputText;
-export function harness({ mode = 'example', client = createTravelApi(), apiBase, onApiBase = () => {}, storage = new Map(), confirmImport = () => true } = {}) {
+export function harness({ mode = 'example', client = createTravelApi(), apiBase, onApiBase = () => {}, storage = new Map(), confirmImport = () => true, startAtTripBasics = false } = {}) {
   const callbacks = [];
   const listeners = new Map();
   const dialogListeners = new Map();
@@ -32,6 +32,10 @@ export function harness({ mode = 'example', client = createTravelApi(), apiBase,
     element.innerHTML = markup;
   }, structuredClone, document: { activeElement: null, documentElement: { style: { setProperty() {} } }, querySelector: (selector) => elements[selector], getElementById: () => null }, window: { location: { search: mode === 'example' ? '?mode=example' : '' }, innerWidth: 1366, localStorage, confirm: confirmImport, addEventListener() {} }, setTimeout: (callback, delay) => { if (delay === 650) callbacks.push(callback); return 1; }, clearTimeout() {} });
   vm.runInContext(script, context);
+  // Existing workflow fixtures begin with confirmed trip basics.
+  if (mode === 'api' && !startAtTripBasics && !storage.has('jpass.travel-draft.api')) {
+    vm.runInContext("Object.assign(freshDraft, { startDate: '2026-11-10', tripSetupComplete: true }); render()", context);
+  }
   return {
     markup: () => app.innerHTML,
     state: () => JSON.parse(vm.runInContext('JSON.stringify({draft,view,result,operationError,loading,messages,map:mapView(),initialPool,nearbyPool})', context)),

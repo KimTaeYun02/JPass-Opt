@@ -1,6 +1,6 @@
 import './demo.css';
 import './demo-reference.css';
-import { TAGS, TRAVELER_AGE_ERROR, addPlace, addPlaces, canApplyResult, computeExample, dateAt, emptyDraft, initialDraft, initialRecommendations, placeById, recommendations, registerPlaces, removePlace, searchPlaces, setDayCount, isTravelerAge, validateDraft } from './demo-model';
+import { TAGS, TRAVELER_AGE_ERROR, addPlace, addPlaces, canApplyResult, computeExample, dateAt, emptyDraft, initialDraft, initialRecommendations, placeById, recommendations, registerPlaces, removePlace, searchPlaces, setDayCount, isTravelDate, isTravelerAge, validateDraft } from './demo-model';
 import { createTravelApi, nearbyRouteStations, searchBiasForRouteLeg } from './demo-api';
 import { MAX_DRAFT_FILE_BYTES, readDraftFile, writeDraftFile } from './demo-draft-file';
 import { renderRouteDay } from './demo-route-render';
@@ -25,8 +25,14 @@ const apiMode = new URLSearchParams(window.location.search).get('mode') !== 'exa
 const api = createTravelApi(travelApiBase);
 const draftMode = apiMode ? 'api' : 'example';
 const draftStorageKey = `jpass.travel-draft.${draftMode}`;
-const freshDraft = apiMode ? emptyDraft() : initialDraft();
+const freshDraft = apiMode ? { ...emptyDraft(), startDate: '' } : initialDraft();
 let draft = freshDraft;
+let editingTripBasics = false;
+function showsTripBasics(): boolean {
+  if (!apiMode || view !== 'input') return false;
+  const completed = draft.tripSetupComplete ?? (isTravelDate(draft.startDate) && draft.days.some((day) => day.placeIds.length > 0));
+  return editingTripBasics || !completed;
+}
 let storedDraftText: string | null = null;
 let storedDraftUnreadable = false;
 let draftSaveMessage = '변경하면 이 브라우저에 자동 저장돼요.';
@@ -150,6 +156,7 @@ function replaceDraft(next: Draft, places: DemoPlace[], savedText?: string): voi
   view = 'input';
   registerPlaces(places);
   draft = next;
+  editingTripBasics = false;
   if (savedText === undefined) saveDraft(true);
   else {
     storedDraftText = savedText;
@@ -207,11 +214,15 @@ function dayButtons(): string {
 function loadingCards(message: string): string {
   return `<div class="loading-cards"><p role="status">${message}</p><div aria-hidden="true">${'<div class="loading-card"><span></span><span></span></div>'.repeat(3)}</div></div>`;
 }
+function tripBasicsFields(): string {
+  return `<div class="trip-fields"><label>여행 시작일<input type="date" id="start-date" value="${html(draft.startDate)}" /></label><label>여행 일수<select id="day-count" aria-label="여행 일수">${Array.from({ length: 7 }, (_, i) => `<option value="${i + 1}" ${draft.dayCount === i + 1 ? 'selected' : ''}>${i + 1}일</option>`).join('')}</select></label><label>여행 시작일 기준 만 나이 (선택)<input type="number" id="traveler-age" min="0" max="120" step="1" inputmode="numeric" aria-describedby="traveler-age-help" value="${draft.travelerAge ?? ''}" /></label></div>
+    <p class="helper" id="traveler-age-help">패스의 나이별 이용 조건과 성인·어린이 요금을 확인하는 데 필요한 정보예요.</p>`;
+}
 function inputPanel(): string {
   const day = draft.days[activeDay]!;
   const hiddenCount = draft.days.slice(draft.dayCount).reduce((sum, item) => sum + item.placeIds.length, 0);
   const optionsOpen = app.querySelector<HTMLDetailsElement>('#input-options')?.open;
-  return `<div class="trip-fields"><label>여행 시작일<input type="date" id="start-date" value="${html(draft.startDate)}" /></label><label>여행 일수<select id="day-count" aria-label="여행 일수">${Array.from({ length: 7 }, (_, i) => `<option value="${i + 1}" ${draft.dayCount === i + 1 ? 'selected' : ''}>${i + 1}일</option>`).join('')}</select></label><label>여행 시작일 기준 만 나이 (선택)<input type="number" id="traveler-age" min="0" max="120" step="1" inputmode="numeric" value="${draft.travelerAge ?? ''}" /></label></div>
+  return `${apiMode ? '<button type="button" class="step-button" data-action="edit-trip-basics">여행 기본정보 수정</button>' : tripBasicsFields()}
     ${hiddenCount ? `<p class="preserved">기간 밖 장소 ${hiddenCount}곳을 보관했어요. 여행 일수를 늘리면 복구돼요.</p>` : ''}
     <div class="section-rule"></div><div class="day-tabs" aria-label="방문 일차">${dayButtons()}</div>
     <div class="places-heading"><h2>이날 들를 곳 <span>${day.placeIds.length}/8</span></h2></div>
@@ -291,6 +302,7 @@ function reportTravelerAgeValidity(): boolean {
 }
 
 function enterChoose(): boolean {
+  if (showsTripBasics()) return false;
   if (!reportTravelerAgeValidity()) return false;
   const errors = validateDraft(draft, true);
   if (errors.length) { notify(errors[0]!); return false; }
@@ -588,9 +600,10 @@ function render(): void {
   const scroll = app.querySelector('.panel-content')?.scrollTop ?? 0;
   const calculating = running && view !== 'input' && calculationNavigation === navigationRevision;
   const steps = [['input', '정보 입력'], ['choose', '관광지 선택'], ['result', '동선 결과']] as const;
-  const title = view === 'input' ? '여행 정보 입력' : view === 'choose' ? '가보고 싶은 곳 더 고르기' : '나의 여행 동선';
-  const description = view === 'input' ? '여행 날짜와 가고 싶은 곳을 정해요.' : '';
-  const buttonLabel = view === 'input' ? '추천 관광지 고르기' : view === 'choose' ? '선택한 장소로 동선 만들기' : '변경한 조건으로 다시 계산';
+  const basics = showsTripBasics();
+  const title = basics ? '여행 기본정보' : view === 'input' ? '여행 정보 입력' : view === 'choose' ? '가보고 싶은 곳 더 고르기' : '나의 여행 동선';
+  const description = basics ? '여행 시작일과 기간을 먼저 정해 주세요.' : view === 'input' ? '일차별로 가고 싶은 곳을 정해요.' : '';
+  const buttonLabel = basics ? '방문 장소 입력하기' : view === 'input' ? '추천 관광지 고르기' : view === 'choose' ? '선택한 장소로 동선 만들기' : '변경한 조건으로 다시 계산';
   const walkingBasis = view === 'result' ? result?.days[activeDay]?.accessWalking : draft.includeAccessWalking;
   const timingNote = walkingBasis ? '관광지↔역 도보 포함 · 체류시간 미포함' : '역 간 이동 기준 · 관광지↔역 이동·체류시간 미포함';
   const refreshing = view === 'choose' ? loading.initial || running : view === 'result' && running;
@@ -601,8 +614,8 @@ function render(): void {
     <button type="button" data-action="import-draft" aria-label="여행 초안 가져오기">가져오기</button>
     <button type="button" data-action="export-draft" aria-label="여행 초안 내보내기">내보내기</button>
   </div>`;
-  renderDemoMarkup(app, `<header class="site-header"><a href="${apiMode ? './demo.html' : './demo.html?mode=example'}" class="brand" aria-label="JR Pass Opt 데모 처음으로">JR Pass Opt</a><nav class="stepper" aria-label="여행 계획 단계">${steps.map(([step, label], index) => `${index ? '<span class="step-line" aria-hidden="true"></span>' : ''}<button type="button" data-action="view" data-view="${step}" ${view === step ? 'aria-current="step"' : ''} ${step === 'result' && !result ? 'disabled' : ''}><span class="step-no">${index + 1}</span>${label}${step === 'result' && isDirty() ? '<span class="change-dot" aria-label="변경됨"></span>' : ''}</button>`).join('')}</nav><span class="demo-badge">${apiMode ? '실제 API 연결 · PC 데모' : '예시 데이터 · PC 데모'}<a href="${apiMode ? './demo.html?mode=example' : './demo.html'}">${apiMode ? '예시 체험' : 'API 모드'}</a></span></header>
-    <main class="workspace"><section class="map-area" aria-label="일정 지도">${mapMarkup()}</section><aside class="planner" aria-label="여행 계획"><div class="panel-head"><div><h1 id="planner-title" tabindex="-1">${title}</h1>${description ? `<p>${description}</p>` : ''}</div><div class="panel-head-tools"><span class="trip-length">${draft.dayCount}일 여행</span><button type="button" class="step-button" data-action="refresh" ${refreshing ? 'disabled' : ''}>새로고침</button></div></div><div class="panel-content">${calculating ? loadingCards('일차별 이동 경로를 조회하고 방문 순서를 계산하고 있어요.') : view === 'input' ? inputPanel() : view === 'choose' ? choosePanel() : resultPanel()}</div><footer class="panel-footer">${draftTools}${operationError ? `<p class="api-error" role="alert">${html(operationError)}</p>` : ''}${view === 'result' && isDirty() ? '<p class="footer-dirty">변경한 일정을 반영해 주세요.</p>' : ''}<div class="step-actions">${previousButton}<button type="button" class="primary-button" data-action="${view === 'input' ? 'continue' : 'calculate'}" ${running && view !== 'input' ? 'disabled' : ''}>${calculating ? '<span class="spinner" aria-hidden="true"></span> 일정을 준비하고 있어요' : `${buttonLabel}<span aria-hidden="true">→</span>`}</button></div><p>${apiMode ? timingNote : '순서·시간·요금은 예시 데이터입니다'}</p></footer></aside></main>`);
+  renderDemoMarkup(app, `<header class="site-header"><a href="${apiMode ? './demo.html' : './demo.html?mode=example'}" class="brand" aria-label="JR Pass Opt 데모 처음으로">JR Pass Opt</a><nav class="stepper" aria-label="여행 계획 단계">${steps.map(([step, label], index) => `${index ? '<span class="step-line" aria-hidden="true"></span>' : ''}<button type="button" data-action="view" data-view="${step}" ${view === step ? 'aria-current="step"' : ''} ${(basics && step !== 'input') || (step === 'result' && !result) ? 'disabled' : ''}><span class="step-no">${index + 1}</span>${label}${step === 'result' && isDirty() ? '<span class="change-dot" aria-label="변경됨"></span>' : ''}</button>`).join('')}</nav><span class="demo-badge">${apiMode ? '실제 API 연결 · PC 데모' : '예시 데이터 · PC 데모'}<a href="${apiMode ? './demo.html?mode=example' : './demo.html'}">${apiMode ? '예시 체험' : 'API 모드'}</a></span></header>
+    <main class="workspace"><section class="map-area" aria-label="일정 지도">${mapMarkup()}</section><aside class="planner" aria-label="여행 계획"><div class="panel-head"><div><h1 id="planner-title" tabindex="-1">${title}</h1>${description ? `<p>${description}</p>` : ''}</div><div class="panel-head-tools"><span class="trip-length">${draft.dayCount}일 여행</span><button type="button" class="step-button" data-action="refresh" ${refreshing ? 'disabled' : ''}>새로고침</button></div></div><div class="panel-content">${calculating ? loadingCards('일차별 이동 경로를 조회하고 방문 순서를 계산하고 있어요.') : basics ? tripBasicsFields() : view === 'input' ? inputPanel() : view === 'choose' ? choosePanel() : resultPanel()}</div><footer class="panel-footer">${draftTools}${operationError ? `<p class="api-error" role="alert">${html(operationError)}</p>` : ''}${view === 'result' && isDirty() ? '<p class="footer-dirty">변경한 일정을 반영해 주세요.</p>' : ''}<div class="step-actions">${previousButton}<button type="button" class="primary-button" data-action="${basics ? 'finish-trip-basics' : view === 'input' ? 'continue' : 'calculate'}" ${running && view !== 'input' ? 'disabled' : ''}>${calculating ? '<span class="spinner" aria-hidden="true"></span> 일정을 준비하고 있어요' : `${buttonLabel}<span aria-hidden="true">→</span>`}</button></div><p>${apiMode ? timingNote : '순서·시간·요금은 예시 데이터입니다'}</p></footer></aside></main>`);
   const panel = app.querySelector('.panel-content');
   if (panel) panel.scrollTop = scroll;
   updateLiveMap();
@@ -681,6 +694,16 @@ app.addEventListener('click', (event) => {
     }
     else if (action === 'load-nearby') { void loadPlaces('nearby'); return; }
     else if (action === 'nearby-kind') { nearbyKind = button.dataset.kind === 'text' ? 'text' : 'nearby'; resetNearby(); selected = undefined; }
+    else if (action === 'finish-trip-basics') {
+      if (!showsTripBasics() || !reportTravelerAgeValidity()) return;
+      if (!isTravelDate(draft.startDate)) { notify('여행 시작일을 확인해 주세요.'); return; }
+      editingTripBasics = false;
+      if (!draft.tripSetupComplete) updateDraft({ ...draft, tripSetupComplete: true });
+      render();
+      app.querySelector<HTMLElement>('#planner-title')?.focus({ preventScroll: true });
+      return;
+    }
+    else if (action === 'edit-trip-basics') { editingTripBasics = true; }
     else if (action === 'continue') { if (!enterChoose()) return; }
     else if (action === 'view' || action === 'previous') {
       const next = action === 'view' ? button.dataset.view : view === 'result' ? 'choose' : 'input';
@@ -726,7 +749,7 @@ app.addEventListener('click', (event) => {
     else if (action === 'calculate') { void calculate(); return; }
     render();
     if (action === 'view' || action === 'previous' || action === 'continue' || action === 'day') app.querySelector('.panel-content')?.scrollTo(0, 0);
-    if (action === 'previous') app.querySelector<HTMLElement>('#planner-title')?.focus({ preventScroll: true });
+    if (action === 'previous' || action === 'edit-trip-basics') app.querySelector<HTMLElement>('#planner-title')?.focus({ preventScroll: true });
     if (action === 'recommend-add') {
       const focusTarget = nearbyLegIndex === undefined ? `.pending-place-focus[data-id="${button.dataset.id}"]` : `[data-action="toggle-leg-nearby"][data-leg="${nearbyLegIndex}"]`;
       app.querySelector<HTMLElement>(focusTarget)?.focus({ preventScroll: true });
@@ -750,7 +773,7 @@ app.addEventListener('keydown', (event) => {
 app.addEventListener('change', (event) => {
   const field = event.target as HTMLInputElement;
   if (apiMode && ['start-date', 'day-count', 'start-time'].includes(field.id)) invalidateRecommendations();
-  if (field.id === 'start-date') updateDraft({ ...draft, startDate: field.value, revision: draft.revision + 1 });
+  if (field.id === 'start-date') updateDraft({ ...draft, startDate: field.value, tripSetupComplete: field.value ? draft.tripSetupComplete : false, revision: draft.revision + 1 });
   else if (field.id === 'traveler-age' && field instanceof HTMLInputElement) {
     field.setCustomValidity('');
     const age = field.valueAsNumber;

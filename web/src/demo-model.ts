@@ -28,7 +28,7 @@ export const PLACES: DemoPlace[] = [
   { id: 'demo-park', name: '마루야마 공원', area: '기온', station: '기온시조역', lat: 35.0034, lng: 135.7803, tags: ['nature', 'relaxation'], rank: 11 },
 ];
 export type DemoDay = { placeIds: string[]; startTime: string; searchQuery?: string };
-export type Draft = { startDate: string; dayCount: number; days: DemoDay[]; tags: Tag[]; request: string; revision: number; includeAccessWalking?: boolean; travelerAge?: number };
+export type Draft = { startDate: string; dayCount: number; days: DemoDay[]; tags: Tag[]; request: string; revision: number; includeAccessWalking?: boolean; travelerAge?: number; tripSetupComplete?: boolean };
 export type RouteStation = { name: string; location: { lat: number; lng: number }; line?: string };
 export type TransportStep = { fromStation: RouteStation; toStation: RouteStation; line: string; fare?: number | null };
 export type TravelPoint = { kind: 'place' | 'station'; name: string; location: { lat: number; lng: number } };

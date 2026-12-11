@@ -28,13 +28,37 @@ test('API draft files restore selected place records and hidden days without a s
   assert.equal(restored.state().draft.includeAccessWalking, true);
   assert.equal(restored.state().draft.travelerAge, 0);
   assert.match(restored.markup(), /id="traveler-age"[^>]*value="0"/);
+  restored.change('start-date', '2026-12-12');
   restored.change('day-count', '2');
+  restored.click('finish-trip-basics');
   restored.click('day', { day: '1' });
   assert.match(restored.markup(), /한글 장소/);
   assert.equal(restored.state().draft.days[1].startTime, '');
   assert.equal(restored.state().draft.days[1].searchQuery, '박물관');
   assert.deepEqual(placeById(place.id), place);
   assert.equal(restored.state().result, undefined);
+});
+
+test('trip basics are completed once, persist after reload, and reopen only on request', () => {
+  const storage = new Map();
+  const fresh = harness({ mode: 'api', storage, startAtTripBasics: true });
+  assert.match(fresh.markup(), /여행 기본정보/);
+  assert.match(fresh.markup(), /id="traveler-age"/);
+  assert.doesNotMatch(fresh.markup(), /장소 추가하기/);
+  fresh.click('finish-trip-basics');
+  assert.match(fresh.message(), /여행 시작일/);
+  fresh.change('start-date', '2026-12-12');
+  fresh.click('finish-trip-basics');
+  assert.match(fresh.markup(), /장소 추가하기/);
+  assert.doesNotMatch(fresh.markup(), /id="traveler-age"/);
+  assert.equal(readDraftFile(storage.get(apiKey), 'api').draft.tripSetupComplete, true);
+  const reopened = harness({ mode: 'api', storage, startAtTripBasics: true });
+  assert.doesNotMatch(reopened.markup(), /id="start-date"/);
+  reopened.click('edit-trip-basics');
+  assert.match(reopened.markup(), /id="start-date" value="2026-12-12"/);
+  reopened.click('finish-trip-basics');
+  reopened.click('new-draft');
+  assert.match(reopened.markup(), /id="start-date" value=""/);
 });
 
 test('file validation rejects unsupported versions, mixed modes, invalid dates and missing places', () => {
