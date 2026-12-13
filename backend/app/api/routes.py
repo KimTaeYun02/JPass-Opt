@@ -10,9 +10,10 @@ from app.errors import (
     ProviderPaymentRequiredError,
     ProviderRateLimitError,
     ProviderTimeoutError,
+    RouteDataError,
 )
 from app.schemas.route import RouteRequest, RouteResponse
-from app.services.route_service import RouteDataError, optimize_route
+from app.services.route_service import optimize_route
 
 router = APIRouter(prefix="/api/routes", tags=["동선 최적화"])
 logger = logging.getLogger(__name__)

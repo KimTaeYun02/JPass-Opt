@@ -20,6 +20,7 @@ from http_fixture import (
     controlled_api,
     controlled_browser_page,
     serve_api,
+    unavailable_google,
 )
 from pydantic import ValidationError
 
@@ -79,8 +80,9 @@ def walk_result(a, b, minutes=3):
 def controlled(nearest=None, walk=None, crawl=None, key="contract-only-routes"):
     audit = {"walk": [], "crawl": []}
 
-    def candidates(lat, lng, **kwargs):
-        return nearest(lat, lng) if nearest else [station(f"S-{lat}", lat + 0.001)]
+    def candidates(lat, lng, *, limit):
+        rows = nearest(lat, lng) if nearest else [station(f"S-{lat}", lat + 0.001)]
+        return rows[:limit]
 
     def walking(a, b, api_key):
         audit["walk"].append((a, b))
@@ -108,8 +110,9 @@ def controlled(nearest=None, walk=None, crawl=None, key="contract-only-routes"):
         patch.dict(os.environ, {"GOOGLE_ROUTES_API_KEY": key}),
         patch("app.services.access_route_service.get_station_candidates", candidates),
         patch("app.services.access_route_service.walking_route", walking),
-        patch("app.services.access_route_service.browser_page", controlled_browser_page),
-        patch("app.services.access_route_service.crawl_route", transit),
+        patch("app.services.route_fares.crawl_google_route", unavailable_google),
+        patch("app.services.route_fares.browser_page", controlled_browser_page),
+        patch("app.services.route_fares.crawl_route", transit),
         patch(
             "requests.sessions.Session.request",
             side_effect=AssertionError("Unexpected provider request"),
@@ -424,6 +427,7 @@ class AccessRouteContract(unittest.TestCase):
                 leg["durationMinutes"],
             )
             self.assertEqual(leg["route"][0]["line"], "test rail")
+            self.assertEqual(leg["route"][0]["fare"], leg["fare"])
 
     def test_same_station_direct_walking_nonzero_and_asymmetric(self):
         def walking(a, b):
@@ -550,8 +554,11 @@ class AccessRouteContract(unittest.TestCase):
                 client.post("/api/routes/optimize", json=request()).status_code, 422
             )
 
-    def test_single_place_without_key_needs_no_walking(self):
-        with controlled(key="") as (client, audit):
+    def test_single_place_uses_nearest_station_even_with_same_name_candidates(self):
+        def nearest(lat, _lng):
+            return [station("same", lat), station("same", lat + 0.001)]
+
+        with controlled(nearest=nearest, key="") as (client, audit):
             response = client.post("/api/routes/optimize", json=request(1))
         self.assertEqual(response.status_code, 200, response.text)
         self.assertEqual(response.json()["totalTravelMinutes"], 0)

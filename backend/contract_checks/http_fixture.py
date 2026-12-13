@@ -43,6 +43,12 @@ def contract_env():
         yield
 
 
+async def unavailable_google(*args, **kwargs):
+    from app.errors import ProviderError
+
+    raise ProviderError("Google Maps is unavailable in contract fixtures")
+
+
 @asynccontextmanager
 async def controlled_browser_page(**kwargs):
     yield object()
@@ -126,8 +132,9 @@ def controlled_api():
         stack.enter_context(contract_env())
         for target, replacement in [
             ("app.services.route_service.get_nearest_stations", nearest),
-            ("app.services.route_service.browser_page", controlled_browser_page),
-            ("app.services.route_service.crawl_route", crawl),
+            ("app.services.route_fares.crawl_google_route", unavailable_google),
+            ("app.services.route_fares.browser_page", controlled_browser_page),
+            ("app.services.route_fares.crawl_route", crawl),
             ("app.services.place_search_service.search_text", search_text),
             ("app.services.nearby_service.search_nearby", search_nearby),
             ("app.services.place_search_service.LLMWrapper", ControlledLLM),

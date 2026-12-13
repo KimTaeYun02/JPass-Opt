@@ -1,6 +1,10 @@
 """외부 API 클라이언트가 서비스와 HTTP 계층에 전달하는 공통 오류."""
 
 
+class RouteDataError(ValueError):
+    """입력한 여행지로 유효한 동선을 만들 수 없다."""
+
+
 class ProviderError(RuntimeError):
     """외부 서비스 호출에 실패했다."""
 

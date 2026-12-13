@@ -6,7 +6,12 @@ import unittest
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
-from http_fixture import contract_env, controlled_api, controlled_browser_page
+from http_fixture import (
+    contract_env,
+    controlled_api,
+    controlled_browser_page,
+    unavailable_google,
+)
 
 from app.main import create_app
 
@@ -70,8 +75,9 @@ class FrontendContract(unittest.TestCase):
         }
         with (
             patch("app.services.route_service.get_nearest_stations", nearest),
-            patch("app.services.route_service.browser_page", controlled_browser_page),
-            patch("app.services.route_service.crawl_route", crawl),
+            patch("app.services.route_fares.crawl_google_route", unavailable_google),
+            patch("app.services.route_fares.browser_page", controlled_browser_page),
+            patch("app.services.route_fares.crawl_route", crawl),
             TestClient(create_app()) as client,
         ):
             response = client.post("/api/routes/optimize", json=request)
@@ -98,6 +104,8 @@ class FrontendContract(unittest.TestCase):
         )
         self.assertEqual(len(day["legs"]), 2)
         self.assertEqual(day["legs"][0]["route"][0]["line"], "test line")
+        for leg in day["legs"]:
+            self.assertEqual(leg["route"][0]["fare"], leg["fare"])
 
     def test_validation_rejects_invalid_input_before_provider_calls(self):
         with controlled_api() as (app, audit), TestClient(app) as client:

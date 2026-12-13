@@ -8,22 +8,23 @@ import asyncio
 import os
 from contextlib import AsyncExitStack
 from datetime import datetime, time, timedelta
+from functools import partial
 from itertools import permutations
 
 from app.clients.google_routes import walking_route
 from app.clients.heartrails import get_station_candidates
-from app.crawling import browser_page, crawl_route
 from app.errors import (
     ProviderConfigurationError,
-    ProviderResponseError,
     ProviderTimeoutError,
+    RouteDataError,
 )
-from app.optimizer import optimize_visit_orders, quotes_from_segments
+from app.optimizer import optimize_visit_orders
 from app.schemas.route import Leg, OptimizedDay, RouteResponse, Station, Visit
 from app.services.nearby_service import distance_meters
+from app.services.route_fares import RouteSearch
 from app.services.route_service import (
     JAPAN_TIMEZONE,
-    RouteDataError,
+    cache_route_stations,
     find_route_station,
 )
 
@@ -58,6 +59,7 @@ def walk_segment(origin, destination, route):
 
 def candidates_for_day(day):
     result, cache, names = {}, {}, {}
+    limit = 1 if len(day.places) == 1 else MAX_STATION_CANDIDATES
     for index, place in enumerate(day.places, 1):
         key = (place.location.lat, place.location.lng)
         if key not in cache:
@@ -67,7 +69,7 @@ def candidates_for_day(day):
                     location={"lat": row["latitude"], "lng": row["longitude"]},
                     prefecture=row.get("prefecture"),
                 )
-                for row in get_station_candidates(*key, limit=MAX_STATION_CANDIDATES)
+                for row in get_station_candidates(*key, limit=limit)
             ]
         if not cache[key]:
             raise RouteDataError(f"{place.name}: 근처 역이 없습니다.")
@@ -189,7 +191,12 @@ async def build_access_day(day, day_date, start_at, api_key, browser_stack):
             station.name: station for rows in candidates.values() for station in rows
         }
         coordinate_cache = {}
-        page = None
+        search = RouteSearch(start_at, browser_stack)
+        check_google = partial(
+            cache_route_stations,
+            known_stations=known_stations,
+            route_stations=coordinate_cache,
+        )
         for a, b in pairs:
             origin, outward = departures[a]
             destination, inward = arrivals[b]
@@ -203,42 +210,9 @@ async def build_access_day(day, day_date, start_at, api_key, browser_stack):
                     transit = {"time": 0, "fee": 0, "route": []}
                 else:
                     if key not in station_cache:
-                        if page is None:
-                            page = await browser_stack.enter_async_context(
-                                browser_page(headless=False)
-                            )
-                        raw = await crawl_route(
-                            page,
-                            origin.name,
-                            destination.name,
-                            departure_time=start_at,
+                        station_cache[key] = await search.route(
+                            (origin.name, destination.name), check_google=check_google
                         )
-                        if not isinstance(raw, dict) or not isinstance(
-                            raw.get("routes"), list
-                        ):
-                            raise ProviderResponseError(
-                                "역 간 경로 응답 형식이 올바르지 않습니다."
-                            )
-                        try:
-                            selected, _ = quotes_from_segments(
-                                [
-                                    {
-                                        "departure": origin.name,
-                                        "arrival": destination.name,
-                                        "routes": raw["routes"],
-                                    }
-                                ]
-                                if raw["routes"]
-                                else [],
-                                selection="fastest",
-                            )
-                            station_cache[key] = (
-                                selected[0]["result"] if selected else None
-                            )
-                        except ValueError as exc:
-                            raise RouteDataError(
-                                f"{origin.name} → {destination.name}: 유효한 역 간 경로가 없습니다."
-                            ) from exc
                     transit = station_cache[key]
                     if transit is None and candidate is None:
                         raise RouteDataError(
@@ -317,6 +291,16 @@ async def build_access_day(day, day_date, start_at, api_key, browser_stack):
                     ) from exc
                 transport_route = []
                 raw_route = quote["transportRoute"]
+                if raw_route:
+                    pair = quote["stations"]
+                    await search.fill_fares(
+                        (pair["from"], pair["to"]),
+                        {
+                            "time": quote["result"]["time"],
+                            "route": raw_route,
+                            "fee": quote["result"]["fee"],
+                        },
+                    )
                 for start, end in zip(raw_route, raw_route[1:]):
                     start_station = await asyncio.to_thread(
                         find_route_station,
@@ -337,6 +321,7 @@ async def build_access_day(day, day_date, start_at, api_key, browser_stack):
                             "fromStation": start_station,
                             "toStation": end_station,
                             "line": start["line"],
+                            "fare": start.get("fare"),
                         }
                     )
                 legs.append(

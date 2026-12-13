@@ -52,6 +52,7 @@ MODES = {
     "Ferry": "ferry",
     "フェリー": "ferry",
 }
+YEN = re.compile(r"(?:JP¥|JPY\s*|¥)\s*([\d,]+)|([\d,]+)\s*円")
 
 
 def clean_text(text: str) -> str:
@@ -87,12 +88,14 @@ class _Element:
             node = node.parent
         return False
 
-    def text(self) -> str:
-        if self.hidden():
+    def text(self, *, exclude_groups: bool = False) -> str:
+        if self.hidden() or (exclude_groups and "data-group-id" in self.attrs):
             return ""
         return clean_text(
             " ".join(
-                child.text() if isinstance(child, _Element) else child
+                child.text(exclude_groups=exclude_groups)
+                if isinstance(child, _Element)
+                else child
                 for child in self.children
             )
         )
@@ -219,6 +222,15 @@ def _distance(text: str) -> int | float | None:
     return int(meters) if meters.is_integer() else meters
 
 
+def _yen(text: str) -> int | None:
+    normalized = unicodedata.normalize("NFKC", text)
+    matches = {
+        int((prefix or suffix).replace(",", ""))
+        for prefix, suffix in YEN.findall(normalized)
+    }
+    return next(iter(matches)) if len(matches) == 1 else None
+
+
 def _group(group: _Element) -> dict:
     group_id = group.attrs["data-group-id"]
     header = next(
@@ -255,7 +267,9 @@ def _group(group: _Element) -> dict:
         elif duration_text:
             line = text.split(duration_text, 1)[0].strip() or None
     normalized = unicodedata.normalize("NFKC", text)
-    station_id = re.search(r"(?:정거장 ID|Stop ID|駅ID)\s*:\s*([\w-]+)", normalized)
+    station_id = re.search(
+        r"(?:정거장 ID|Stop ID|駅ID|乗換地点 ID)\s*:\s*([\w-]+)", normalized
+    )
     return {
         "mode": mode,
         "points": [_point(h) for h in _headings(group)],
@@ -263,6 +277,7 @@ def _group(group: _Element) -> dict:
         "serviceType": service_type,
         "direction": direction,
         "durationMinutes": duration,
+        "fare": 0 if mode == "walk" else _yen(group.text()),
         "distanceMeters": _distance(text) if mode == "walk" else None,
         "departureStationId": station_id.group(1) if station_id else None,
     }
@@ -336,18 +351,8 @@ def extract_route(
         if displayed_total is not None
         else _elapsed(origin["displayedTime"], destination["displayedTime"])
     )
-    fare_match = re.search(
-        r"(?:JP¥|JPY\s*|¥)\s*([\d,]+)|([\d,]+)\s*円",
-        unicodedata.normalize("NFKC", tree.root.text()),
-    )
-    fare = (
-        {
-            "amount": int(next(v for v in fare_match.groups() if v).replace(",", "")),
-            "currency": "JPY",
-        }
-        if fare_match
-        else None
-    )
+    total_fare = _yen(tree.root.text(exclude_groups=True))
+    fare = {"amount": total_fare, "currency": "JPY"} if total_fare is not None else None
 
     def sum_minutes(items):
         values = [s["durationMinutes"] for s in items]

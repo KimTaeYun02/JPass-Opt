@@ -117,7 +117,7 @@ class StationContract(unittest.TestCase):
                 autospec=True,
                 side_effect=nearest,
             ) as lookup,
-            patch("app.services.route_service.crawl_route") as crawler,
+            patch("app.services.route_fares.crawl_route") as crawler,
             patch("app.clients.google_maps.search_nearby") as google,
             TestClient(create_app()) as client,
         ):

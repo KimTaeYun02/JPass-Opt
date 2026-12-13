@@ -7,6 +7,7 @@ class RoutePoint(TypedDict):
     station: str
     # 노선은 다음 역으로 이동하는 구간에 속하며, 마지막 역은 None이다.
     line: str | None
+    fare: NotRequired[int | None]
 
 
 class RouteCandidate(TypedDict):

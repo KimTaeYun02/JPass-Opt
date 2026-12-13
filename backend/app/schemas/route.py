@@ -38,6 +38,7 @@ class DayInput(BaseModel):
 class RouteRequest(BaseModel):
     startDate: date
     includeAccessWalking: bool = Field(default=False, strict=True)
+    travelerAge: int | None = Field(default=None, ge=0, le=120, strict=True)
     dayCount: int = Field(ge=1, strict=True)
     days: list[DayInput]
 
@@ -85,6 +86,7 @@ class TransportStep(BaseModel):
     fromStation: Station
     toStation: Station
     line: str
+    fare: int | None = Field(default=None, ge=0)
 
 
 class RoutePoint(BaseModel):
