@@ -8,6 +8,9 @@ __pycache__/
 .venv/
 .pytest_cache/
 .cache
+.local-run/
 extensions.txt
 backend/tests/*
 .env
+/tmp/low-call-ledger.sqlite3*
+/tmp/v2-replay/
