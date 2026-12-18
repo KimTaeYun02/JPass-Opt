@@ -9,7 +9,7 @@ from playwright.async_api import Error as PlaywrightError
 from playwright.async_api import Locator, Page
 from playwright.async_api import TimeoutError as PlaywrightTimeoutError
 
-from app.crawling.parsers import parse_duration, parse_fee
+from app.crawling.parsers import parse_clock_minutes, parse_duration, parse_fee
 from app.errors import (
     ProviderError,
     ProviderResponseError,
@@ -76,14 +76,24 @@ async def take_screenshot(
 
 
 async def enter_station(field: Locator, station: str) -> None:
+    exact_name = re.compile(rf"^\s*{re.escape(station)}[\s\u200b]*$")
+    option = field.page.get_by_test_id("auto-complete-option").filter(
+        has_text=exact_name
+    )
     await field.click()
-    await field.press("ControlOrMeta+A")
-    await field.press("Backspace")
-    # 한 글자씩 입력
-    await field.press_sequentially(station, delay=150)
-    await field.page.wait_for_timeout(1500)
-    await field.press("Enter")
-    await field.page.wait_for_timeout(1000)
+    await field.fill(station)
+    try:
+        try:
+            await option.click(timeout=4000)
+        except PlaywrightTimeoutError:
+            # Hydration can reset text entered in the server-rendered field.
+            if await field.input_value() != station:
+                await field.fill(station)
+            await option.click(timeout=6000)
+    except PlaywrightTimeoutError as exc:
+        raise ProviderResponseError(
+            f"Ekispert 자동완성에서 역을 확인할 수 없습니다: {station}"
+        ) from exc
 
 
 async def search_route(
@@ -167,32 +177,47 @@ async def extract_line(element: Locator) -> str | None:
 async def extract_course(section: Locator) -> RouteCandidate:
     """경로 하나의 소요시간, 운임, 역과 이동 노선을 추출한다."""
     await section.wait_for(state="visible")
-    time_element = section.locator(
-        '[data-testid="course-detail-header-total-time"]'
-    ).first
-    if await time_element.count():
-        time_text = await time_element.inner_text()
-    else:
-        # 현재 화면은 전체 소요시간에 test ID 없이 괄호 안에 내역을 표시한다.
-        match = re.search(
-            r"[（(]\s*(\d+\s*時間(?:\s*\d+\s*分)?|\d+\s*分)\s*[：:）)]",
-            await section.inner_text(),
-        )
-        if match is None:
-            raise ProviderResponseError(
-                "외부 경로 정보에서 전체 소요 시간을 찾을 수 없습니다."
+    time_field = section.get_by_test_id("course-detail-header-total-time").first
+    minutes = (
+        parse_duration(await time_field.inner_text())
+        if await time_field.count()
+        else None
+    )
+    price = section.get_by_test_id("course-detail-header-one-way-price").first
+    # The current header puts the amount next to the marked label.
+    fee = None
+    if await price.count():
+        fee = parse_fee(await price.inner_text())
+        if fee is None:
+            fee = parse_fee(
+                await price.evaluate("label => label.parentElement.innerText")
             )
-        time_text = match.group(1)
-    fee_element = section.locator(
-        '[data-testid="course-detail-header-one-way-price"]'
-    ).first
-    fee_text = await fee_element.inner_text()
-    if parse_fee(fee_text) is None:
-        # test ID가 '片道:' 라벨에만 붙는 화면에서는 같은 행의 요금을 읽는다.
-        fee_text = await fee_element.locator("..").inner_text()
-    elements = section.locator('[data-testid="course-detail-body"]').locator(
+    body = section.get_by_test_id("course-detail-body")
+    elements = body.locator(
         '[data-testid="course-detail-point"], [data-testid="course-detail-line"]'
     )
+    if minutes is None:
+        points = body.get_by_test_id("course-detail-point")
+        departure = points.first.get_by_test_id("course-detail-point-departure-time")
+        arrival = points.last.get_by_test_id("course-detail-point-arrival-time")
+        if await departure.count() == 1 and await arrival.count() == 1:
+            start = parse_clock_minutes(await departure.inner_text())
+            end = parse_clock_minutes(await arrival.inner_text())
+            if start is not None and end is not None:
+                minutes = (end - start) % (24 * 60)
+    if minutes is None:
+        # 시각도 없는 화면에서는 헤더의 괄호 안에 표시된 전체 소요시간을 읽는다.
+        header = await section.inner_text()
+        if await body.count():
+            body_text = await body.inner_text()
+            if body_text:
+                header = header.partition(body_text)[0]
+        match = re.search(
+            r"[（(]\s*(\d+\s*時間(?:\s*\d+\s*分)?|\d+\s*分)\s*[：:）)]",
+            header,
+        )
+        if match:
+            minutes = parse_duration(match.group(1))
 
     route: list[RoutePoint] = []
     line_count = 0
@@ -213,8 +238,8 @@ async def extract_course(section: Locator) -> RouteCandidate:
     if line_count != max(0, len(route) - 1):
         print("WARNING: 역과 이동 구간 개수가 일치하지 않습니다.")
     return {
-        "time": parse_duration(time_text),
-        "fee": parse_fee(fee_text),
+        "time": minutes,
+        "fee": fee,
         "route": route,
     }
 
