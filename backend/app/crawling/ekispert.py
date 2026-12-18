@@ -205,6 +205,19 @@ async def extract_course(section: Locator) -> RouteCandidate:
             end = parse_clock_minutes(await arrival.inner_text())
             if start is not None and end is not None:
                 minutes = (end - start) % (24 * 60)
+    if minutes is None:
+        # 시각도 없는 화면에서는 헤더의 괄호 안에 표시된 전체 소요시간을 읽는다.
+        header = await section.inner_text()
+        if await body.count():
+            body_text = await body.inner_text()
+            if body_text:
+                header = header.partition(body_text)[0]
+        match = re.search(
+            r"[（(]\s*(\d+\s*時間(?:\s*\d+\s*分)?|\d+\s*分)\s*[：:）)]",
+            header,
+        )
+        if match:
+            minutes = parse_duration(match.group(1))
 
     route: list[RoutePoint] = []
     line_count = 0

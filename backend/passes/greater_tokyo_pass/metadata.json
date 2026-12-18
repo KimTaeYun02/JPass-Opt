@@ -1,0 +1,164 @@
+{
+  "pass_id": "greater_tokyo_pass",
+  "name": "Greater Tokyo Pass（鉄道・都営バス／デジタル）",
+  "document_path": "passes/greater_tokyo_pass/document.md",
+  "language": "ja",
+  "source_languages": [
+    "ja",
+    "en"
+  ],
+  "retrieved_at": "2026-12-06",
+  "sections": [
+    {
+      "chunk_id": "greater_tokyo_pass:01",
+      "heading": "価格・日数・1日の区切り",
+      "topic": "price_validity",
+      "evidence_type": "official_summary",
+      "source_ids": [
+        "S1",
+        "S3"
+      ],
+      "candidate_retrieval": false,
+      "include_for_judgment": true
+    },
+    {
+      "chunk_id": "greater_tokyo_pass:02",
+      "heading": "対象の鉄道・軌道事業者",
+      "topic": "coverage",
+      "evidence_type": "official_summary",
+      "source_ids": [
+        "S2",
+        "S4",
+        "S5"
+      ],
+      "candidate_retrieval": true,
+      "include_for_judgment": true
+    },
+    {
+      "chunk_id": "greater_tokyo_pass:03",
+      "heading": "成田スカイアクセス・北総線の区間例外",
+      "topic": "coverage_exceptions",
+      "evidence_type": "official_summary",
+      "source_ids": [
+        "S4",
+        "S5"
+      ],
+      "candidate_retrieval": true,
+      "include_for_judgment": true
+    },
+    {
+      "chunk_id": "greater_tokyo_pass:04",
+      "heading": "地下鉄などの検索補助名",
+      "topic": "coverage",
+      "evidence_type": "official_summary",
+      "source_ids": [
+        "S2",
+        "S6",
+        "S7"
+      ],
+      "candidate_retrieval": true,
+      "include_for_judgment": true
+    },
+    {
+      "chunk_id": "greater_tokyo_pass:05",
+      "heading": "利用回数・追加料金・範囲外",
+      "topic": "train_conditions",
+      "evidence_type": "official_summary",
+      "source_ids": [
+        "S1",
+        "S4"
+      ],
+      "candidate_retrieval": false,
+      "include_for_judgment": true
+    },
+    {
+      "chunk_id": "greater_tokyo_pass:06",
+      "heading": "利用資格・画面提示・グループ",
+      "topic": "eligibility",
+      "evidence_type": "official_summary",
+      "source_ids": [
+        "S1",
+        "S3",
+        "S4"
+      ],
+      "candidate_retrieval": false,
+      "include_for_judgment": true
+    },
+    {
+      "chunk_id": "greater_tokyo_pass:07",
+      "heading": "変更・払戻し・再発行",
+      "topic": "administration",
+      "evidence_type": "official_summary",
+      "source_ids": [
+        "S1",
+        "S3",
+        "S4"
+      ],
+      "candidate_retrieval": false,
+      "include_for_judgment": false
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Prices/Purchasing",
+      "url": "https://greater-tokyo-pass.jp/en/ticket/",
+      "kind": "公式商品案内",
+      "language": "en"
+    },
+    {
+      "id": "S2",
+      "title": "Valid Lines",
+      "url": "https://greater-tokyo-pass.jp/en/rosen/",
+      "kind": "公式適用範囲",
+      "language": "en"
+    },
+    {
+      "id": "S3",
+      "title": "西武鉄道 Greater Tokyo Pass（デジタル）取扱約款",
+      "url": "https://www.seiburailway.jp/file.jsp?railway%2Fticket%2Ffile%2Fyakkan19_2603greater-tokyo-pass_digital.pdf=",
+      "kind": "公式約款、2026-03-14現在",
+      "language": "ja"
+    },
+    {
+      "id": "S4",
+      "title": "ゆりかもめ デジタル企画乗車券の取扱方",
+      "url": "https://www.yurikamome.co.jp/d29284ac0946c4e620f660de5e58c9ab.pdf",
+      "kind": "公式日本語約款、2024-05-31制定",
+      "language": "ja"
+    },
+    {
+      "id": "S5",
+      "title": "Digital Greater Tokyo Pass Agreement",
+      "url": "https://greater-tokyo-pass.jp/en/agreement/",
+      "kind": "公式英語約款、2024-05-31施行表示",
+      "language": "en"
+    },
+    {
+      "id": "S6",
+      "title": "東京メトロ 路線一覧を含む公式案内",
+      "url": "https://www.tokyometro.jp/ticket/value/1day/index.html",
+      "kind": "公式路線補助資料",
+      "language": "ja"
+    },
+    {
+      "id": "S7",
+      "title": "都営地下鉄 4路線の事業案内",
+      "url": "https://www.kotsu.metro.tokyo.jp/about/service/subway.html",
+      "kind": "公式路線補助資料",
+      "language": "ja"
+    },
+    {
+      "id": "M1",
+      "title": "公式対象鉄道路線図 PDF",
+      "url": "https://greater-tokyo-pass.jp/assets/images/rosen/line.pdf",
+      "kind": "公式地図・リンクのみ",
+      "language": "en"
+    }
+  ],
+  "open_issues": [
+    "英語商品案内と日本語の加盟事業者約款を照合した日本語要約。英語原文を日本語公式原文として表示しない。",
+    "全加盟私鉄の個別line_cd対応・全駅リストは未作成。事業者名で候補検索し、区間条件を別途判定する。",
+    "京成の組織・路線名変更等を反映したCSVとの照合は未実施。古い路線図の表記を現在の全線一覧として固定しない。"
+  ]
+}

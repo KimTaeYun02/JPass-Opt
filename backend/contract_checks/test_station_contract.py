@@ -12,6 +12,7 @@ from requests import Response
 from app.errors import ProviderError, ProviderResponseError, ProviderTimeoutError
 from app.main import create_app
 from app.schemas.place_search import QueryRewrite
+from app.services.route_service import find_route_station
 
 
 def place(place_id, lat=35, lng=139):
@@ -25,6 +26,18 @@ def nearest(lat, lng, limit=3):
 class StationContract(unittest.TestCase):
     def setUp(self):
         self.enterContext(contract_env())
+
+    def test_route_station_uses_heartrails_name_and_caches_by_crawled_name(self):
+        cache = {}
+        station = {"name": "JR難波", "latitude": 34.666, "longitude": 135.495}
+        with patch(
+            "app.services.route_service.get_stations", return_value=[station]
+        ) as lookup:
+            result = find_route_station("ＪＲ難波", "大和路線", {}, cache)
+            self.assertEqual(result.name, "JR難波")
+            self.assertIs(cache["ＪＲ難波", "大和路線"], result)
+            self.assertIs(find_route_station("ＪＲ難波", "大和路線", {}, cache), result)
+        lookup.assert_called_once_with("ＪＲ難波", line="大和路線")
 
     def test_openapi_snapshot_matches_registered_app(self):
         snapshot = Path(__file__).resolve().parents[1] / "docs/openapi.json"

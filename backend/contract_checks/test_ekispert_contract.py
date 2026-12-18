@@ -45,9 +45,19 @@ class EkispertContract(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual((result["time"], result["fee"]), (17, 260))
                 self.assertEqual(result["route"][1]["station"], "二条城前")
 
-                await section.get_by_test_id("course-detail-header-one-way-price").evaluate(
-                    "label => label.nextElementSibling.remove()"
-                )
+                await section.get_by_test_id(
+                    "course-detail-header-one-way-price"
+                ).evaluate("label => label.nextElementSibling.remove()")
                 self.assertIsNone((await extract_course(section))["fee"])
+
+                await page.set_content("""
+                    <article data-testid="course-detail">
+                      <header>所要時間（１時間８分：乗車５０分）</header>
+                      <section data-testid="course-detail-body">徒歩（５分）</section>
+                    </article>
+                """)
+                self.assertEqual((await extract_course(section))["time"], 68)
+                await section.locator("header").evaluate("header => header.remove()")
+                self.assertIsNone((await extract_course(section))["time"])
             finally:
                 await browser.close()

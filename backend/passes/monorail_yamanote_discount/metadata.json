@@ -1,0 +1,102 @@
+{
+  "pass_id": "monorail_yamanote_discount",
+  "name": "モノレール＆山手線内割引きっぷ",
+  "document_path": "passes/monorail_yamanote_discount/document.md",
+  "language": "ja",
+  "source_languages": [
+    "ja"
+  ],
+  "retrieved_at": "2026-12-06",
+  "sections": [
+    {
+      "chunk_id": "monorail_yamanote_discount:01",
+      "heading": "価格・券種",
+      "topic": "price_validity",
+      "evidence_type": "official_summary",
+      "source_ids": [
+        "S1",
+        "S2"
+      ],
+      "candidate_retrieval": false,
+      "include_for_judgment": true
+    },
+    {
+      "chunk_id": "monorail_yamanote_discount:02",
+      "heading": "出発駅・経由駅・到着区域と制限",
+      "topic": "coverage",
+      "evidence_type": "official_summary",
+      "source_ids": [
+        "S1"
+      ],
+      "candidate_retrieval": true,
+      "include_for_judgment": true
+    },
+    {
+      "chunk_id": "monorail_yamanote_discount:03",
+      "heading": "到着駅の検索補助",
+      "topic": "coverage",
+      "evidence_type": "official_summary",
+      "source_ids": [
+        "S1"
+      ],
+      "candidate_retrieval": true,
+      "include_for_judgment": true
+    },
+    {
+      "chunk_id": "monorail_yamanote_discount:04",
+      "heading": "発売日・利用日の判定",
+      "topic": "validity",
+      "evidence_type": "official_summary",
+      "source_ids": [
+        "S1"
+      ],
+      "candidate_retrieval": false,
+      "include_for_judgment": true
+    },
+    {
+      "chunk_id": "monorail_yamanote_discount:05",
+      "heading": "購入・払戻し・未記載資格",
+      "topic": "administration",
+      "evidence_type": "official_summary",
+      "source_ids": [
+        "S1",
+        "S3"
+      ],
+      "candidate_retrieval": false,
+      "include_for_judgment": false
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "モノレール＆山手線内割引きっぷ 条件・日付表",
+      "url": "https://www.tokyo-monorail.co.jp/tickets/value/yamanote.html",
+      "kind": "公式商品案内",
+      "language": "ja"
+    },
+    {
+      "id": "S2",
+      "title": "2026年3月14日 価格改定案内",
+      "url": "https://www.tokyo-monorail.co.jp/pdf/price_change_notice.pdf",
+      "kind": "公式価格改定PDF",
+      "language": "ja"
+    },
+    {
+      "id": "S3",
+      "title": "東京モノレール おトクなきっぷ一覧",
+      "url": "https://www.tokyo-monorail.co.jp/tickets/value/",
+      "kind": "公式商品案内",
+      "language": "ja"
+    },
+    {
+      "id": "M1",
+      "title": "設定区間図",
+      "url": "https://www.tokyo-monorail.co.jp/tickets/value/img/img_yamanote_area.gif",
+      "kind": "公式地図・リンクのみ",
+      "language": "ja"
+    }
+  ],
+  "open_issues": [
+    "到着駅表は公式ページで参照可能。本文の駅例を全駅一覧として使用しない。"
+  ]
+}

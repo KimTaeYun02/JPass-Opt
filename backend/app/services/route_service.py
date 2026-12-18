@@ -125,7 +125,7 @@ def find_route_station(
                 )
             raw = results[0]
             route_stations[key] = Station(
-                name=name,
+                name=raw["name"],
                 location=Location(lat=raw["latitude"], lng=raw["longitude"]),
                 prefecture=raw.get("prefecture"),
             )
@@ -148,7 +148,7 @@ def find_route_stations(
     plan: Plan,
     route_stations: dict[tuple[str, str], Station],
 ) -> None:
-    """4. 선택 경로의 역 좌표를 준비한다. 관광지 근처 역은 재사용한다."""
+    """4. HeartRails의 역 이름·좌표를 준비한다. 관광지 근처 역은 재사용한다."""
     known_stations = {station.name: station for station in stations.values()}
     for quote in plan["legs"]:
         # collect_quotes()에서 채운 역 정보는 최적화 이후에도 유지된다.
