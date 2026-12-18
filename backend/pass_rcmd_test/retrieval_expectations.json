@@ -1,0 +1,38 @@
+{
+  "1:1:1": {
+    "route": ["新宿御苑前", "四ツ谷", "東京メトロ丸ノ内線・池袋行"],
+    "expected_chunks": ["tokyo_free_ticket:02", "greater_tokyo_pass:02"]
+  },
+  "1:1:2": {
+    "route": ["四ツ谷", "御茶ノ水", "ＪＲ中央・青梅線快速・東京行"],
+    "expected_chunks": ["tokyo_free_ticket:02", "tokunai_pass:02"]
+  },
+  "1:1:3": {
+    "route": ["御茶ノ水", "浅草橋", "ＪＲ総武線・西船橋行"],
+    "expected_chunks": ["tokyo_free_ticket:02", "tokunai_pass:02"]
+  },
+  "1:1:4": {
+    "route": ["浅草橋", "浅草", "都営浅草線・印西牧の原行"],
+    "expected_chunks": ["tokyo_free_ticket:02", "greater_tokyo_pass:02"]
+  },
+  "1:2:1": {
+    "route": ["浅草", "新橋", "都営浅草線特急・三崎口行"],
+    "expected_chunks": ["tokyo_free_ticket:02", "greater_tokyo_pass:02"]
+  },
+  "1:2:2": {
+    "route": ["新橋", "テレコムセンター", "ゆりかもめ・豊洲行"],
+    "expected_chunks": ["greater_tokyo_pass:02"]
+  },
+  "2:1:1": {
+    "route": ["参宮橋", "新宿", "小田急小田原線・新宿行"],
+    "expected_chunks": ["greater_tokyo_pass:02"]
+  },
+  "2:1:2": {
+    "route": ["新宿", "渋谷", "ＪＲ山手線内回り・渋谷・品川方面"],
+    "expected_chunks": ["tokyo_free_ticket:02", "tokunai_pass:02"]
+  },
+  "2:2:1": {
+    "route": ["渋谷", "上野", "東京メトロ銀座線・浅草行"],
+    "expected_chunks": ["tokyo_free_ticket:02", "greater_tokyo_pass:02"]
+  }
+}

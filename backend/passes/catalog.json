@@ -301,10 +301,43 @@
           "source_ids": [
             "S1",
             "S2",
-            "S3"
+            "S3",
+            "S5"
           ],
           "candidate_retrieval": true,
-          "include_for_judgment": true
+          "include_for_judgment": true,
+          "coverage_rules": [
+            {
+              "rule_id": "rail_operator_scope",
+              "scope_type": "operator",
+              "completeness": "exhaustive",
+              "mode": "rail",
+              "operators": [
+                {
+                  "name": "JR東日本",
+                  "limits": "東京23区内の所定フリーエリアに限る。"
+                },
+                {
+                  "name": "東京メトロ",
+                  "limits": "東京メトロ線全線。"
+                },
+                {
+                  "name": "東京都交通局",
+                  "limits": "都営地下鉄全線、日暮里・舎人ライナー、東京さくらトラム（都電荒川線）。"
+                }
+              ],
+              "note": "鉄道・軌道の事業者単位の一覧。対象外の他社線へ直通しても、他社区間まで効力は広がらない。",
+              "source_ids": ["S1", "S2", "S3", "S5"]
+            },
+            {
+              "rule_id": "jr_free_area_boundary",
+              "scope_type": "section",
+              "completeness": "unknown",
+              "operator": "JR東日本",
+              "limits": "東京23区内の所定フリーエリア。本文の要約では全対象駅・区間を列挙していない。",
+              "source_ids": ["S1", "S2", "S3"]
+            }
+          ]
         },
         {
           "chunk_id": "tokyo_free_ticket:03",
@@ -370,6 +403,13 @@
           "title": "都営地下鉄 4路線の事業案内",
           "url": "https://www.kotsu.metro.tokyo.jp/about/service/subway.html",
           "kind": "公式路線補助資料",
+          "language": "ja"
+        },
+        {
+          "id": "S5",
+          "title": "東京都交通局 事業のあらまし（都営交通の運営主体）",
+          "url": "https://www.kotsu.metro.tokyo.jp/about/service/jigyo.html",
+          "kind": "公式事業者資料",
           "language": "ja"
         },
         {

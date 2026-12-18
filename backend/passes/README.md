@@ -64,6 +64,7 @@ JR EAST PASS는 2026년 개편 상품이다. 과거 도호쿠/나가노·니가�
 | source_ids | 같은 패스의 sources에서 해석하는 출처 ID. 패스 간 S1은 다른 자료일 수 있음 |
 | candidate_retrieval | 노선 기반 후보 검색에 사용할 절인지 여부 |
 | include_for_judgment | 향후 선택적 문서 로딩을 위한 참고 플래그 |
+| coverage_rules | 선택 필드. 규칙별 `scope_type`, `completeness`, 적용 대상·제한·출처를 판정과 검수에 전달한다. 완전성은 해당 규칙의 범위에만 적용한다. |
 | open_issues | 미확인 사항과 적용 판단의 한계 |
 
 catalog.json의 passes는 각 metadata.json의 통합 목록이다.

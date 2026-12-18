@@ -10,5 +10,8 @@ __pycache__/
 .cache
 extensions.txt
 backend/tests/*
-backend/pass_rcmd_test/
+backend/pass_rcmd_test/*
+!backend/pass_rcmd_test/*.py
+!backend/pass_rcmd_test/README.md
+!backend/pass_rcmd_test/retrieval_expectations.json
 .env
